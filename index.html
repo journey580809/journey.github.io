@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자연닮음 영농일지 — 황마사 · 유기농·자닮 방식</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-page: #f5f6f2;
+      --bg-card: #ffffff;
+      --brand: #1f5f3b;
+      --brand-hover: #17492d;
+      --brand-soft: #e9f3ed;
+      --border: #dfe4da;
+      --text-main: #1f2922;
+      --text-muted: #5a665d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .excel-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #b7c2b9 #f0f2ed;
+    }
+    .excel-table-wrap::-webkit-scrollbar { height: 8px; width: 8px; }
+    .excel-table-wrap::-webkit-scrollbar-track { background: #f0f2ed; }
+    .excel-table-wrap::-webkit-scrollbar-thumb { background: #b7c2b9; border-radius: 999px; }
+
+    .excel-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      min-width: 1580px;
+      font-size: 13px;
+    }
+
+    .excel-table th {
+      background: #edf1ea;
+      color: #2b382f;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid #cfd6cb;
+      border-right: 1px solid #dfe4da;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .excel-table th:last-child { border-right: none; }
+
+    .excel-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e4e8e0;
+      border-right: 1px solid #ecefe8;
+      vertical-align: top;
+      background: #ffffff;
+      transition: background-color 0.15s ease;
+    }
+    .excel-table td:last-child { border-right: none; }
+
+    .excel-table tbody tr:hover td { background-color: #f7faf6; }
+    .excel-table tbody tr.drag-over td {
+      background-color: #e4f3e9 !important;
+      box-shadow: inset 0 2px 0 #1f5f3b, inset 0 -2px 0 #1f5f3b;
+    }
+
+    @media (min-width: 1024px) {
+      .sticky-col-left {
+        position: sticky;
+        left: 0;
+        z-index: 8;
+        box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      th.sticky-col-left { z-index: 15; }
+      .sticky-col-right {
+        position: sticky;
+        right: 0;
+        z-index: 8;
+        box-shadow: -2px 0 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      th.sticky-col-right { z-index: 15; }
+    }
+
+    .inline-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      padding-right: 22px !important;
+      cursor: pointer;
+    }
+
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .modal-backdrop {
+      background: rgba(17, 24, 19, 0.52);
+      backdrop-filter: blur(2px);
+    }
+
+    .toast-enter { animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+  <meta name="theme-color" content="#1f5f3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="자연닮음 영농일지" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-[#dfe4da] sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#1f5f3b] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="sprout" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#1b281e]">자연닮음 영농일지</h1>
+            <span id="storageBadge" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#e9f3ed] text-[#1f5f3b] border border-[#cde0d3]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#1f5f3b]"></span>
+              IndexedDB 연결중
+            </span>
+          </div>
+          <p class="text-xs text-[#5a665d] truncate">황마사 생땅 · 유기농·자닮(JMS·자닮유황·자닮오일) · 구역별 배수 관리 기록부</p>
+        </div>
+      </div>
+
+      <!-- 주요 액션 버튼 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenAdd" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white text-sm font-medium shadow-sm transition cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>일지 추가</span>
+        </button>
+
+        <button id="btnOpenGemini" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#e9f3ed] hover:bg-[#d9ebe0] text-[#17492d] border border-[#b9d4c3] text-sm font-semibold transition cursor-pointer" title="일지 맥락을 담아 제미나이와 소통·상담">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[#1f5f3b]"></i>
+          <span>제미나이 상담</span>
+        </button>
+
+        <button id="btnOpenSchema" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#f2f5ef] text-[#263329] border border-[#cfd6cb] text-sm font-medium transition cursor-pointer" title="폼 입력 항목 및 드롭다운 선택지 확장·수정">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#1f5f3b]"></i>
+          <span>폼 설정</span>
+        </button>
+
+        <div class="relative" id="exportMenuWrap">
+          <button id="btnExportMenu" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#f2f5ef] text-[#263329] border border-[#cfd6cb] text-sm font-medium transition cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#1f5f3b]"></i>
+            <span>엑셀(.xlsx)</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#5a665d]"></i>
+          </button>
+          <div id="exportDropdown" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-[#dfe4da] shadow-lg py-1.5 z-40">
+            <button id="btnExportFilteredXlsx" type="button" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#f2f5ef] flex items-center gap-2 cursor-pointer">
+              <i data-lucide="filter" class="w-4 h-4 text-[#1f5f3b]"></i>
+              <div>
+                <div class="font-medium">현재 필터 결과 다운로드</div>
+                <div class="text-[11px] text-[#5a665d]">표시 중인 행만 .xlsx 저장</div>
+              </div>
+            </button>
+            <button id="btnExportAllXlsx" type="button" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#f2f5ef] flex items-center gap-2 cursor-pointer">
+              <i data-lucide="database" class="w-4 h-4 text-[#1f5f3b]"></i>
+              <div>
+                <div class="font-medium">전체 일지 다운로드</div>
+                <div class="text-[11px] text-[#5a665d]">모든 기록 + 추가항목 + 사진명</div>
+              </div>
+            </button>
+            <div class="my-1 border-t border-[#ecefe8]"></div>
+            <button id="btnExportCsv" type="button" class="w-full text-left px-3.5 py-2 text-xs text-[#4b564e] hover:bg-[#f2f5ef] flex items-center gap-2 cursor-pointer">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>UTF-8 CSV로 내려받기</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btnOpenDriveSync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#eaf1f7] hover:bg-[#dae7f2] text-[#1f4d73] border border-[#c2d6e7] text-sm font-medium transition cursor-pointer" title="무료 호스팅용 Google Drive API 직접 동기화">
+          <i data-lucide="cloud" class="w-4 h-4 text-[#245982]"></i>
+          <span>드라이브 동기화</span>
+        </button>
+
+        <button id="btnOpenBackup" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-[#f2f5ef] text-[#263329] border border-[#cfd6cb] text-sm font-medium transition cursor-pointer">
+          <i data-lucide="hard-drive-download" class="w-4 h-4 text-[#3b5d47]"></i>
+          <span>백업·복원</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+
+    <!-- 상단 요약 대시보드 카드 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="요약 대시보드">
+      <div class="bg-white rounded-xl border border-[#dfe4da] p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-[#5a665d]">총 기록 건수</p>
+          <p class="mt-1 text-xl sm:text-2xl font-bold text-[#1f2922] tabular-nums" id="kpiTotalCount">0건</p>
+          <p class="text-[11px] text-[#6d7a70] mt-0.5" id="kpiFilteredNote">전체 표시 중</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#edf3ee] text-[#1f5f3b] flex items-center justify-center shrink-0">
+          <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#dfe4da] p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-[#5a665d]">총 투입 비용</p>
+          <p class="mt-1 text-xl sm:text-2xl font-bold text-[#1f2922] tabular-nums" id="kpiTotalCost">0원</p>
+          <p class="text-[11px] text-[#6d7a70] mt-0.5" id="kpiCostNote">현재 목록 기준</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#f3f0e6] text-[#8a651b] flex items-center justify-center shrink-0">
+          <i data-lucide="coins" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-[#dfe4da] p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-[#5a665d]">총 첨부 사진</p>
+          <p class="mt-1 text-xl sm:text-2xl font-bold text-[#1f2922] tabular-nums" id="kpiTotalPhotos">0장</p>
+          <p class="text-[11px] text-[#6d7a70] mt-0.5" id="kpiPhotoNote">자동 최적화 저장</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-[#eaf1f7] text-[#285a84] flex items-center justify-center shrink-0">
+          <i data-lucide="image" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div id="kpiDrainageCard" class="bg-white rounded-xl border border-[#dfe4da] p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3 transition">
+        <div>
+          <p class="text-xs font-medium text-[#5a665d]">배수 지연(1~2일 고임)</p>
+          <p class="mt-1 text-xl sm:text-2xl font-bold text-[#1f2922] tabular-nums" id="kpiDrainageAlert">0건</p>
+          <p class="text-[11px] text-[#6d7a70] mt-0.5">클릭해 지연 건만 보기</p>
+        </div>
+        <div id="kpiDrainageIcon" class="w-10 h-10 rounded-xl bg-[#f5ebe8] text-[#a63d2f] flex items-center justify-center shrink-0">
+          <i data-lucide="droplets" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- 검색 · 필터 · 정렬 바 -->
+    <section class="bg-white rounded-xl border border-[#dfe4da] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-2.5" aria-label="검색 및 필터">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <div class="sm:col-span-2 lg:col-span-2 relative">
+          <i data-lucide="search" class="w-4 h-4 text-[#738076] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="작물, 자재(JMS·왕겨 등), 관찰 메모, 추가 항목 검색..."
+            class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-[#fbfcfa] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]"
+          />
+        </div>
+
+        <select id="filterZone" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-[#fbfcfa] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]">
+          <option value="">전체 구역</option>
+        </select>
+
+        <select id="filterCrop" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-[#fbfcfa] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]">
+          <option value="">전체 작물</option>
+        </select>
+
+        <select id="filterWork" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-[#fbfcfa] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]">
+          <option value="">전체 작업 구분</option>
+        </select>
+
+        <select id="filterDrainage" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-[#fbfcfa] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]">
+          <option value="">전체 배수 상태</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs text-[#5a665d]">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-[#1f5f3b]"></i>
+            각 행에 사진 파일을 끌어다 놓거나(드래그 앤 드롭), <strong>폼 설정</strong>에서 새 입력 항목·선택지를 언제든 추가할 수 있습니다.
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnToggleSort" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-[#263329] font-medium cursor-pointer">
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+            <span id="sortLabel">날짜 최신순</span>
+          </button>
+          <button id="btnResetFilters" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-[#5a665d] font-medium cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>필터 초기화</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 엑셀형 테이블 카드 -->
+    <section class="bg-white rounded-xl border border-[#dfe4da] shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+      <div class="excel-table-wrap">
+        <table class="excel-table" id="farmTable">
+          <thead id="tableHead">
+            <!-- JS 동적 렌더링 (추가 커스텀 컬럼 반영) -->
+          </thead>
+          <tbody id="tableBody">
+            <!-- JS 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 빈 상태 -->
+      <div id="emptyState" class="hidden py-14 px-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-[#edf3ee] text-[#1f5f3b] flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="sprout" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-semibold text-[#1f2922]">조건에 맞는 영농일지가 없습니다</h3>
+        <p class="text-sm text-[#5a665d] mt-1">검색어나 필터를 초기화하거나 새 일지를 추가해 보세요.</p>
+        <div class="mt-4 flex items-center justify-center gap-2">
+          <button id="btnEmptyReset" type="button" class="px-3.5 py-2 rounded-lg border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-sm font-medium cursor-pointer">필터 초기화</button>
+          <button id="btnEmptyAdd" type="button" class="px-3.5 py-2 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white text-sm font-medium cursor-pointer">+ 새 일지 추가</button>
+        </div>
+      </div>
+
+      <!-- 테이블 하단 상태바 -->
+      <div class="bg-[#f7f9f5] border-t border-[#dfe4da] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5a665d]">
+        <div id="tableSummaryLine">표시 중: 0건 / 전체 0건</div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <span id="customFieldStatusLine">추가 항목: 0개</span>
+          <span>·</span>
+          <span>사진 자동 최적화: 최대 1280px JPEG 압축 저장</span>
+          <button id="btnQuickGuide" type="button" class="text-[#1f5f3b] hover:underline font-medium cursor-pointer">구글 드라이브 백업 안내</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 숨김 파일 인풋 (행별 빠른 사진 첨부용) -->
+  <input id="quickRowPhotoInput" type="file" accept="image/*" multiple class="hidden" />
+
+  <!-- 일지 추가 / 수정 모달 -->
+  <div id="entryModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-[#dfe4da] shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#e4e8e0] flex items-center justify-between bg-[#f8faf6]">
+        <div>
+          <h2 id="entryModalTitle" class="text-base sm:text-lg font-bold text-[#1f2922]">새 영농일지 추가</h2>
+          <p class="text-xs text-[#5a665d] flex items-center gap-2 flex-wrap">
+            <span>자닮 방식 자재와 배수 상태, 현장 사진을 함께 기록하세요.</span>
+            <button id="btnJumpSchemaFromEntry" type="button" class="text-[#1f5f3b] hover:underline font-medium cursor-pointer">폼 항목 추가·편집 →</button>
+          </p>
+        </div>
+        <button id="btnCloseEntryModal" type="button" class="p-1.5 rounded-lg hover:bg-[#e8ede5] text-[#5a665d] cursor-pointer" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="entryForm" class="overflow-y-auto px-5 py-4 space-y-4">
+        <input type="hidden" id="fId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="fDate" class="block text-xs font-semibold text-[#2d3a31] mb-1">날짜 <span class="text-red-600">*</span></label>
+            <input id="fDate" type="date" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="fWeather" class="block text-xs font-semibold text-[#2d3a31] mb-1">날씨 / 기온 / 강수</label>
+            <input id="fWeather" type="text" placeholder="예: 흐림 후 비 / 24℃ / 강수 35mm" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="fZone" class="block text-xs font-semibold text-[#2d3a31] mb-1">구역 <span class="text-red-600">*</span></label>
+            <select id="fZone" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]"></select>
+          </div>
+          <div>
+            <label for="fCropSelect" class="block text-xs font-semibold text-[#2d3a31] mb-1">대상 작물 <span class="text-red-600">*</span></label>
+            <select id="fCropSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]"></select>
+            <input id="fCropCustom" type="text" placeholder="작물명 직접 입력 (예: 쪽파, 생강)" class="hidden mt-1.5 w-full px-3 py-1.5 text-sm rounded-lg border border-[#1f5f3b] bg-[#f7fbf8] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25" />
+          </div>
+          <div>
+            <label for="fWorkType" class="block text-xs font-semibold text-[#2d3a31] mb-1">작업 구분 <span class="text-red-600">*</span></label>
+            <select id="fWorkType" required class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="fDrainage" class="block text-xs font-semibold text-[#2d3a31] mb-1">배수 상태</label>
+            <select id="fDrainage" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]"></select>
+          </div>
+          <div>
+            <label for="fCost" class="block text-xs font-semibold text-[#2d3a31] mb-1">비용(원)</label>
+            <input id="fCost" type="number" min="0" step="100" placeholder="0" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]" />
+          </div>
+          <div>
+            <label for="fMaterials" class="block text-xs font-semibold text-[#2d3a31] mb-1">자재 · 투입량 / 희석배수</label>
+            <input id="fMaterials" type="text" placeholder="예: JMS 20배 희석, 완숙퇴비 20포" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]" />
+          </div>
+        </div>
+
+        <!-- 동적 추가 항목(커스텀 필드) 영역 -->
+        <div id="customFieldsFormSection" class="hidden rounded-xl border border-[#dce4d8] bg-[#f8faf6] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-[#1f5f3b] flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              <span>추가 사용자 항목</span>
+            </h3>
+            <button id="btnManageFieldsInline" type="button" class="text-[11px] text-[#5a665d] hover:text-[#1f5f3b] hover:underline cursor-pointer">항목 관리</button>
+          </div>
+          <div id="customFieldsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div>
+          <label for="fMemo" class="block text-xs font-semibold text-[#2d3a31] mb-1">세부 내용 / 관찰 메모</label>
+          <textarea id="fMemo" rows="3" placeholder="작업 과정, 토양 상태(황마사 습도·굳기), 병해충/생육 관찰 내용을 기록하세요." class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]"></textarea>
+        </div>
+
+        <div>
+          <label for="fNextAction" class="block text-xs font-semibold text-[#2d3a31] mb-1">다음 할 일</label>
+          <input id="fNextAction" type="text" placeholder="예: 비 온 뒤 24시간 내 물 빠짐 재확인, 자닮유황 1차 방제" class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]" />
+        </div>
+
+        <!-- 사진 첨부 영역 -->
+        <div class="rounded-xl border border-dashed border-[#b6c4b9] bg-[#f7faf6] p-3.5 space-y-3" id="modalDropZone">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold text-[#223127] flex items-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4 text-[#1f5f3b]"></i>
+                <span>현장 사진 첨부 (여러 장 가능 · 드래그 앤 드롭 지원)</span>
+              </div>
+              <label class="inline-flex items-center gap-1.5 mt-1 text-[11px] text-[#5a665d] cursor-pointer">
+                <input id="fCompressToggle" type="checkbox" checked class="rounded border-[#cfd6cb] accent-[#1f5f3b]" />
+                <span>자동 해상도 최적화 (최대 1280px 압축 저장 권장)</span>
+              </label>
+            </div>
+            <label for="fPhotoInput" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#edf3ee] border border-[#cfd6cb] text-xs font-medium text-[#1f5f3b] cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>사진 선택</span>
+            </label>
+            <input id="fPhotoInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <div id="modalPhotoPreview" class="grid grid-cols-3 sm:grid-cols-5 gap-2 empty:hidden"></div>
+          <p id="modalPhotoHint" class="text-[11px] text-[#6d7a70]">여기로 이미지를 끌어다 놓으면 바로 첨부됩니다.</p>
+        </div>
+
+        <div class="pt-2 border-t border-[#e4e8e0] flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[#4b564e] cursor-pointer select-none">
+            <input id="fKeepOpen" type="checkbox" class="rounded border-[#cfd6cb] accent-[#1f5f3b]" />
+            <span>저장 후 폼 유지 (연속 입력)</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <button id="btnCancelEntry" type="button" class="px-4 py-2 rounded-lg border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-sm font-medium text-[#344038] cursor-pointer">닫기</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white text-sm font-semibold shadow-sm cursor-pointer">저장하기</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 폼 설정 모달 (커스텀 필드 + 드롭다운 선택지 확장) -->
+  <div id="schemaModal" class="hidden fixed inset-0 z-[55] modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-[#dfe4da] shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#e4e8e0] flex items-center justify-between bg-[#f8faf6]">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#1f2922]">폼 설정 · 항목 확장 관리</h2>
+          <p class="text-xs text-[#5a665d]">사용하면서 필요한 입력 항목(컬럼)과 드롭다운 선택지를 자유롭게 추가·수정하세요. 기존 기록은 그대로 유지됩니다.</p>
+        </div>
+        <button id="btnCloseSchema" type="button" class="p-1.5 rounded-lg hover:bg-[#e8ede5] text-[#5a665d] cursor-pointer" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- 탭 -->
+      <div class="px-5 pt-3 border-b border-[#e4e8e0] flex items-center gap-2 bg-white">
+        <button id="tabCustomFields" type="button" data-schema-tab="fields" class="schema-tab px-3.5 py-2 text-sm font-semibold border-b-2 border-[#1f5f3b] text-[#1f5f3b] cursor-pointer">
+          추가 입력 항목(컬럼)
+        </button>
+        <button id="tabOptions" type="button" data-schema-tab="options" class="schema-tab px-3.5 py-2 text-sm font-medium border-b-2 border-transparent text-[#5a665d] hover:text-[#1f2922] cursor-pointer">
+          드롭다운 선택지 관리
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-5 py-4 space-y-4">
+        <!-- 탭 1: 추가 입력 항목(커스텀 필드) -->
+        <div id="schemaPanelFields" class="space-y-4">
+          <form id="newFieldForm" class="rounded-xl border border-[#dce4d8] bg-[#f7faf6] p-4 space-y-3">
+            <h3 class="text-xs font-bold text-[#1f2922] flex items-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-[#1f5f3b]"></i>
+              <span>새 입력 항목 추가</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="nfLabel" class="block text-[11px] font-semibold text-[#3a473e] mb-1">항목 이름 <span class="text-red-600">*</span></label>
+                <input id="nfLabel" type="text" required placeholder="예: 토양 pH, 살포량, 작업자" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25" />
+              </div>
+              <div>
+                <label for="nfType" class="block text-[11px] font-semibold text-[#3a473e] mb-1">입력 방식</label>
+                <select id="nfType" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25">
+                  <option value="text">한 줄 텍스트</option>
+                  <option value="number">숫자 (단위 표시 가능)</option>
+                  <option value="select">드롭다운 선택</option>
+                  <option value="textarea">긴 메모</option>
+                  <option value="date">날짜</option>
+                </select>
+              </div>
+              <div>
+                <label for="nfUnit" class="block text-[11px] font-semibold text-[#3a473e] mb-1">단위 / 보조안내 (선택)</label>
+                <input id="nfUnit" type="text" placeholder="예: pH, mm, L, 명" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25" />
+              </div>
+            </div>
+            <div id="nfOptionsWrap" class="hidden">
+              <label for="nfOptions" class="block text-[11px] font-semibold text-[#3a473e] mb-1">선택지 목록 (쉼표로 구분)</label>
+              <input id="nfOptions" type="text" placeholder="예: 매우 건조, 적정, 과습, 침수" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-1.5 text-xs text-[#3a473e] cursor-pointer">
+                <input id="nfShowInTable" type="checkbox" checked class="accent-[#1f5f3b]" />
+                <span>메인 엑셀 표에도 컬럼으로 표시</span>
+              </label>
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white text-xs font-semibold cursor-pointer">
+                항목 추가
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-[#5a665d]">등록된 추가 항목</h3>
+              <span class="text-[11px] text-[#6d7a70]">숨김 처리하면 기존 기록 데이터는 보존됩니다.</span>
+            </div>
+            <div id="customFieldsList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- 탭 2: 드롭다운 선택지 관리 -->
+        <div id="schemaPanelOptions" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="optCategorySelect" class="text-xs font-semibold text-[#2d3a31]">관리할 항목:</label>
+            <select id="optCategorySelect" class="px-3 py-1.5 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25">
+              <option value="zones">구역</option>
+              <option value="crops">대상 작물</option>
+              <option value="workTypes">작업 구분</option>
+              <option value="drainageStates">배수 상태</option>
+            </select>
+            <button id="btnResetCategoryDefaults" type="button" class="ml-auto text-xs text-[#5a665d] hover:text-[#1f5f3b] hover:underline cursor-pointer">
+              기본 선택지 복원
+            </button>
+          </div>
+
+          <form id="newOptionForm" class="flex items-center gap-2">
+            <input id="newOptionInput" type="text" required placeholder="새 선택지 이름 입력 (예: 비닐하우스, 쪽파, 추비)" class="flex-1 px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white text-sm font-medium shrink-0 cursor-pointer">추가</button>
+          </form>
+
+          <div id="optionItemsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-[#e4e8e0] bg-[#f8faf6] flex items-center justify-between text-xs text-[#5a665d]">
+        <span>모든 설정은 자동 저장되며 JSON 백업에도 함께 포함됩니다.</span>
+        <button id="btnDoneSchema" type="button" class="px-4 py-1.5 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white font-medium cursor-pointer">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진 라이트박스 모달 -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-black/85 flex flex-col">
+    <div class="px-4 py-3 flex items-center justify-between text-white border-b border-white/15">
+      <div class="min-w-0">
+        <div id="lbTitle" class="text-sm font-medium truncate">사진 미리보기</div>
+        <div id="lbMeta" class="text-[11px] text-white/70">1 / 1</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="lbDelete" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600/85 hover:bg-red-600 text-xs font-medium text-white cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>이 사진 삭제</span>
+        </button>
+        <button id="lbClose" type="button" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 relative flex items-center justify-center p-4 min-h-0">
+      <button id="lbPrev" type="button" class="hidden sm:flex absolute left-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer" aria-label="이전 사진">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="lbImage" src="" alt="첨부 사진 확대 보기" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl" />
+      <button id="lbNext" type="button" class="hidden sm:flex absolute right-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer" aria-label="다음 사진">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <div id="lbMobileNav" class="sm:hidden px-4 pb-4 flex items-center justify-center gap-4">
+      <button id="lbPrevMobile" type="button" class="px-4 py-1.5 rounded-lg bg-white/15 text-white text-xs cursor-pointer">이전</button>
+      <button id="lbNextMobile" type="button" class="px-4 py-1.5 rounded-lg bg-white/15 text-white text-xs cursor-pointer">다음</button>
+    </div>
+  </div>
+
+  <!-- 백업 / 복원 & 구글 드라이브 안내 모달 -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-[#dfe4da] shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#e4e8e0] flex items-center justify-between bg-[#f8faf6]">
+        <h2 class="text-base sm:text-lg font-bold text-[#1f2922]">데이터 백업 · 복원 & 구글 드라이브 안내</h2>
+        <button id="btnCloseBackup" type="button" class="p-1.5 rounded-lg hover:bg-[#e8ede5] text-[#5a665d] cursor-pointer" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-5 py-4 space-y-4 text-sm">
+        <div class="rounded-xl border border-[#dfe4da] p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-[#1f2922]">전체 백업 (JSON 내보내기)</h3>
+              <p class="text-xs text-[#5a665d] mt-0.5">일지 내용, <strong>첨부 사진 원본 데이터</strong>, 그리고 <strong>폼 설정(추가 항목·선택지)</strong>까지 한 파일로 저장합니다.</p>
+            </div>
+            <i data-lucide="file-json" class="w-5 h-5 text-[#1f5f3b] shrink-0"></i>
+          </div>
+          <button id="btnExportJson" type="button" class="w-full py-2 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white font-medium transition cursor-pointer">
+            전체 백업 파일(.json) 내려받기
+          </button>
+        </div>
+
+        <div class="rounded-xl border border-[#dfe4da] p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-[#1f2922]">백업 불러오기 (JSON 복원)</h3>
+              <p class="text-xs text-[#5a665d] mt-0.5">이전 버전(v1) 및 최신 백업(v2) 파일을 모두 호환하여 복원합니다.</p>
+            </div>
+            <i data-lucide="upload-cloud" class="w-5 h-5 text-[#285a84] shrink-0"></i>
+          </div>
+          <div class="flex items-center gap-4 text-xs text-[#344038]">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="restoreMode" value="merge" checked class="accent-[#1f5f3b]" />
+              <span>기존 데이터와 병합</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="restoreMode" value="replace" class="accent-[#a63d2f]" />
+              <span>기존 데이터 덮어쓰기</span>
+            </label>
+          </div>
+          <label for="jsonImportInput" class="block w-full text-center py-2 rounded-lg border border-[#cfd6cb] bg-[#f7faf6] hover:bg-[#edf3ee] font-medium text-[#1f5f3b] cursor-pointer">
+            JSON 백업 파일 선택하기
+          </label>
+          <input id="jsonImportInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+
+        <div class="rounded-xl bg-[#f4f7f2] border border-[#dce4d8] p-4 space-y-2">
+          <h3 class="font-semibold text-[#1f2922] flex items-center gap-1.5">
+            <i data-lucide="cloud" class="w-4 h-4 text-[#1f5f3b]"></i>
+            <span>구글 드라이브 백업 · 활용 안내</span>
+          </h3>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-[#3d4a40] leading-relaxed">
+            <li>주 1회 또는 큰 작업(장마 점검·방제·시비) 후 위 <strong>전체 백업(.json)</strong>과 <strong>엑셀(.xlsx)</strong>을 내려받으세요.</li>
+            <li>구글 드라이브에 <code>영농일지 백업</code> 폴더를 만들고 두 파일을 함께 올려두면 스마트폰·PC 어디서든 안전하게 보관됩니다.</li>
+            <li><code>.xlsx</code> 파일은 구글 스프레드시트에서 바로 열어 출력·인쇄하거나 요약 차트를 만들 수 있습니다.</li>
+            <li>다른 기기에서 이 앱을 열 때는 드라이브의 <code>.json</code> 파일을 내려받아 위 <strong>백업 불러오기</strong>로 사진과 폼 설정까지 복원하세요.</li>
+          </ol>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5a665d]">
+          <span id="backupStorageInfo">현재 저장된 데이터 확인 중...</span>
+          <button id="btnRestoreSamples" type="button" class="text-[#1f5f3b] hover:underline font-medium cursor-pointer">예시 데이터 3건 다시 추가</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 인페이지 모달 -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#dfe4da] shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="font-bold text-[#1f2922]">삭제 확인</h3>
+          <p id="confirmMessage" class="text-sm text-[#5a665d] mt-1">이 항목을 삭제하시겠습니까?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-3.5 py-2 rounded-lg border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-sm font-medium cursor-pointer">취소</button>
+        <button id="btnConfirmOk" type="button" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium cursor-pointer">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 제미나이 영농 상담 드로어 -->
+  <div id="geminiOverlay" class="hidden fixed inset-0 z-[58] bg-black/25 backdrop-blur-[1px]"></div>
+  <aside id="geminiDrawer" class="fixed top-0 right-0 z-[59] h-full w-full sm:w-[440px] max-w-full bg-white border-l border-[#dfe4da] shadow-2xl flex flex-col transform translate-x-full transition-transform duration-250 ease-out" aria-label="제미나이 영농 상담">
+    <!-- 상단 헤더 -->
+    <div class="px-4 py-3 border-b border-[#e4e8e0] bg-[#f8faf6] flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#1f5f3b] text-white flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-[#1f2922] truncate">제미나이 영농 상담</h2>
+          <div class="flex items-center gap-1.5">
+            <span id="geminiModeBadge" class="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#eaf1f7] text-[#245982]">
+              브리핑 복사 모드
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnToggleGeminiSettings" type="button" class="p-1.5 rounded-lg hover:bg-[#e8ede5] text-[#4b564e] cursor-pointer" title="Gemini API 키 연결 설정 (선택 사항)">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <button id="btnClearGeminiChat" type="button" class="p-1.5 rounded-lg hover:bg-[#fdeceb] text-[#6d7a70] hover:text-[#a63026] cursor-pointer" title="대화 기록 비우기">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btnCloseGemini" type="button" class="p-1.5 rounded-lg hover:bg-[#e8ede5] text-[#4b564e] cursor-pointer" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 선택 사항: API 키 설정 패널 -->
+    <div id="geminiSettingsPanel" class="hidden px-4 py-3 bg-[#f2f6f0] border-b border-[#dce4d8] space-y-2.5 text-xs shrink-0">
+      <div class="font-semibold text-[#1f2922] flex items-center justify-between">
+        <span>실시간 Gemini API 연결 (선택 사항)</span>
+        <span class="text-[10px] text-[#5a665d] font-normal">브라우저에만 로컬 저장</span>
+      </div>
+      <p class="text-[11px] text-[#4d5950] leading-relaxed">
+        API 키가 없어도 아래 <strong>질문+일지 맥락 복사</strong>로 제미나이 채팅에 바로 붙여넣고, 받은 답변을 이곳에 저장해 영농일지와 함께 보관할 수 있습니다.
+      </p>
+      <div class="space-y-1.5">
+        <input id="geminiApiKeyInput" type="password" placeholder="Google AI Studio API 키 (AIza...)" autocomplete="off" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25" />
+        <div class="flex items-center gap-2">
+          <select id="geminiModelSelect" class="flex-1 px-2 py-1.5 text-xs rounded-lg border border-[#cfd6cb] bg-white focus:outline-none">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (권장)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+          <button id="btnSaveGeminiKey" type="button" class="px-3 py-1.5 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white font-medium cursor-pointer">저장</button>
+          <button id="btnRemoveGeminiKey" type="button" class="px-2.5 py-1.5 rounded-lg border border-[#f0cbc7] text-[#a63026] hover:bg-[#fdeceb] font-medium cursor-pointer">삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 일지 맥락 선택 바 -->
+    <div class="px-4 py-2.5 border-b border-[#ecefe8] bg-white flex items-center justify-between gap-2 text-xs shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#1f5f3b] shrink-0"></i>
+        <label for="geminiContextScope" class="font-medium text-[#344038] whitespace-nowrap">함께 보낼 일지:</label>
+        <select id="geminiContextScope" class="px-2 py-1 text-xs rounded-md border border-[#cfd6cb] bg-[#fbfcfa] focus:outline-none">
+          <option value="filtered">현재 필터 결과</option>
+          <option value="delayed">배수 지연 건만</option>
+          <option value="recent5">최근 5건</option>
+          <option value="all">전체 일지</option>
+          <option value="none">일지 첨부 안 함</option>
+        </select>
+      </div>
+      <span id="geminiContextCount" class="text-[11px] text-[#5a665d] whitespace-nowrap tabular-nums">3건 포함</span>
+    </div>
+
+    <!-- 대화 / 상담 기록 영역 -->
+    <div id="geminiChatList" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-[#fafbf8]">
+      <!-- JS 렌더링 -->
+    </div>
+
+    <!-- 빠른 질문 칩 -->
+    <div class="px-4 pt-2.5 pb-1.5 border-t border-[#ecefe8] bg-white flex items-center gap-1.5 overflow-x-auto shrink-0" style="scrollbar-width:none;">
+      <button type="button" data-gemini-preset="배수 지연(1~2일 고임) 구역의 황마사 토양 특성에 맞는 현실적인 배수 개선 방법과 다음 점검 체크리스트를 알려줘." class="whitespace-nowrap px-2.5 py-1 rounded-full bg-[#edf3ee] hover:bg-[#dcebe0] text-[#1f5f3b] text-[11px] font-medium cursor-pointer shrink-0">배수 지연 대책</button>
+      <button type="button" data-gemini-preset="성토한 황마사 생땅(유기물 부족) 개량을 위해 완숙퇴비·왕겨·훈탄·부엽토·고토석회의 투입 순서와 적정량을 추천해줘." class="whitespace-nowrap px-2.5 py-1 rounded-full bg-[#edf3ee] hover:bg-[#dcebe0] text-[#1f5f3b] text-[11px] font-medium cursor-pointer shrink-0">황마사 생땅 개량</button>
+      <button type="button" data-gemini-preset="현재 일지 기준으로 자닮미생물(JMS)·자닮유황·자닮오일 다음 관주/방제 일정과 희석배수 주의사항을 정리해줘." class="whitespace-nowrap px-2.5 py-1 rounded-full bg-[#edf3ee] hover:bg-[#dcebe0] text-[#1f5f3b] text-[11px] font-medium cursor-pointer shrink-0">자닮 방제·관주</button>
+      <button type="button" data-gemini-preset="첨부한 영농일지의 작업 흐름, 구역별 특이사항, 누적 비용을 간결하게 요약하고 빠진 관리 포인트를 짚어줘." class="whitespace-nowrap px-2.5 py-1 rounded-full bg-[#edf3ee] hover:bg-[#dcebe0] text-[#1f5f3b] text-[11px] font-medium cursor-pointer shrink-0">일지·비용 요약</button>
+    </div>
+
+    <!-- 답변 붙여넣기 인라인 입력 박스 -->
+    <div id="geminiPasteBox" class="hidden px-4 py-2.5 bg-[#f7faf6] border-t border-[#dce4d8] space-y-2 shrink-0">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-semibold text-[#1f5f3b]">제미나이 답변 붙여넣어 기록하기</span>
+        <button id="btnCancelPasteReply" type="button" class="text-[#5a665d] hover:text-[#1f2922] cursor-pointer">닫기</button>
+      </div>
+      <textarea id="geminiPasteInput" rows="3" placeholder="제미나이 채팅에서 받은 답변을 여기에 붙여넣으면 영농 상담 기록으로 저장됩니다." class="w-full px-2.5 py-2 text-xs rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25"></textarea>
+      <button id="btnSavePasteReply" type="button" class="w-full py-1.5 rounded-lg bg-[#1f5f3b] hover:bg-[#17492d] text-white text-xs font-semibold cursor-pointer">상담 기록에 저장</button>
+    </div>
+
+    <!-- 하단 질문 입력창 -->
+    <div class="p-3 border-t border-[#e4e8e0] bg-white space-y-2 shrink-0">
+      <textarea id="geminiInput" rows="2" placeholder="궁금한 점이나 상담할 내용을 입력하세요... (Enter: 전송/복사, Shift+Enter: 줄바꿈)" class="w-full px-3 py-2 text-sm rounded-xl border border-[#cfd6cb] bg-[#fbfcfa] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b] resize-none"></textarea>
+      <div class="flex items-center gap-2">
+        <button id="btnGeminiPrimaryAction" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#1f5f3b] hover:bg-[#17492d] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span id="geminiPrimaryLabel">질문 + 일지 맥락 복사</span>
+        </button>
+        <button id="btnTogglePasteReply" type="button" class="px-3 py-2 rounded-xl border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-[#263329] text-xs font-medium whitespace-nowrap cursor-pointer">
+          답변 저장
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Google Drive API 동기화 모달 (무료 정적 호스팅 + GIS OAuth 2.0) -->
+  <div id="driveSyncModal" class="hidden fixed inset-0 z-[56] modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-[#dfe4da] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#e4e8e0] flex items-center justify-between bg-[#f8faf6]">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-[#245982]"></i>
+          <div>
+            <h2 class="text-base font-bold text-[#1f2922]">Google Drive API 직접 동기화</h2>
+            <p class="text-[11px] text-[#5a665d]">오프라인(IndexedDB) 우선 + 본인 OAuth 클라이언트 ID로 직접 연동</p>
+          </div>
+        </div>
+        <button id="btnCloseDriveSync" type="button" class="p-1.5 rounded-lg hover:bg-[#e8ede5] text-[#5a665d] cursor-pointer" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-5 py-4 space-y-4 text-sm">
+        <div class="rounded-xl border border-[#dfe4da] bg-[#f7faf6] p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#1f2922]">연결 상태</span>
+            <span id="driveAuthBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f1f3f0] text-[#59635b]">미연결</span>
+          </div>
+          <label for="driveClientIdInput" class="block text-[11px] font-medium text-[#3a473e]">Google OAuth 클라이언트 ID (<code>*.apps.googleusercontent.com</code>)</label>
+          <input id="driveClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 text-xs rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#245982]/25" />
+          <div class="flex items-center gap-2 pt-1">
+            <button id="btnDriveConnect" type="button" class="flex-1 py-2 rounded-lg bg-[#245982] hover:bg-[#1c4666] text-white text-xs font-semibold cursor-pointer">구글 로그인 · 권한 연결</button>
+            <button id="btnDriveDisconnect" type="button" class="px-3 py-2 rounded-lg border border-[#cfd6cb] bg-white hover:bg-[#f2f5ef] text-xs font-medium text-[#5a665d] cursor-pointer">연결 해제</button>
+          </div>
+          <p class="text-[10px] text-[#6d7a70] leading-relaxed">
+            최소 권한(<code>drive.file</code>)만 사용하여 앱이 만든 <code>자연닮음_영농일지_동기화.json</code> 파일만 읽고·쓰고·삭제합니다.
+            ※ <code>file://</code> 또는 미리보기 환경에서는 구글 보안 정책상 OAuth가 차단되므로 GitHub Pages 등 HTTPS 주소에서 사용하세요.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btnDriveUpload" type="button" class="py-2.5 px-3 rounded-xl bg-[#1f5f3b] hover:bg-[#17492d] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50" disabled>
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>드라이브에 저장(업로드)</span>
+          </button>
+          <button id="btnDriveDownload" type="button" class="py-2.5 px-3 rounded-xl border border-[#245982] text-[#245982] hover:bg-[#eaf1f7] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50" disabled>
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>드라이브에서 불러오기</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[#344038]">
+            <input type="radio" name="driveMergeMode" value="merge" checked class="accent-[#1f5f3b]" />
+            <span>불러올 때 병합</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[#344038]">
+            <input type="radio" name="driveMergeMode" value="replace" class="accent-[#a63d2f]" />
+            <span>덮어쓰기</span>
+          </label>
+          <button id="btnDriveDeleteRemote" type="button" class="ml-auto text-xs text-[#a63026] hover:underline font-medium cursor-pointer disabled:opacity-40" disabled>
+            드라이브 파일 삭제
+          </button>
+        </div>
+
+        <div id="driveSyncLog" class="rounded-lg bg-[#f4f6f2] border border-[#dfe4da] px-3 py-2 text-[11px] text-[#4b564e]">
+          마지막 동기화: 아직 실행하지 않음
+        </div>
+
+        <details class="rounded-xl border border-[#dfe4da] p-3 text-xs text-[#4b564e]">
+          <summary class="font-semibold text-[#1f2922] cursor-pointer">GitHub Pages + OAuth 클라이언트 ID 설정 요약</summary>
+          <ol class="list-decimal list-inside mt-2 space-y-1 text-[11px] leading-relaxed">
+            <li>이 파일 이름을 <code>index.html</code>로 바꿔 GitHub 저장소에 올린 뒤 <strong>Settings → Pages</strong>에서 활성화합니다.</li>
+            <li>Google Cloud Console에서 <strong>Google Drive API</strong>를 사용 설정합니다.</li>
+            <li><strong>OAuth 동의 화면</strong>(테스트 사용자에 본인 Gmail 추가)을 설정한 뒤, <strong>웹 애플리케이션</strong> OAuth 클라이언트 ID를 발급합니다.</li>
+            <li>승인된 자바스크립트 원본에 GitHub Pages 주소(예: <code>https://아이디.github.io</code>)를 등록하고 위 입력칸에 붙여넣으세요.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-[90vw] sm:max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 기본 폼 설정 & 스타일 매핑
+    // =========================================================================
+    const DEFAULT_ZONES = [
+      '유실수(고지대)',
+      '밭작물(중간)',
+      '엽채류/습해주의 구역',
+      '밭 테두리',
+      '공통/기타'
+    ];
+
+    const ZONE_CROPS = {
+      '유실수(고지대)': ['체리', '복숭아', '살구', '유실수 전체'],
+      '밭작물(중간)': ['고추', '감자', '고구마', '콩', '밭작물 전체'],
+      '엽채류/습해주의 구역': ['엽채류'],
+      '밭 테두리': ['옥수수', '개두릅', '오가피', '땅두릅', '테두리 전체'],
+      '공통/기타': ['전체/공통']
+    };
+
+    const DEFAULT_CROPS = [
+      '체리', '복숭아', '살구',
+      '고추', '감자', '고구마', '콩',
+      '엽채류',
+      '옥수수', '개두릅', '오가피', '땅두릅',
+      '전체/공통', '유실수 전체', '밭작물 전체', '테두리 전체'
+    ];
+
+    const DEFAULT_WORK_TYPES = [
+      '배수공사·점검',
+      '토양개량·밑거름',
+      '심토파쇄·경운',
+      '파종·정식',
+      '자닮미생물(JMS)·관주',
+      '방제(자닮유황·오일)',
+      '제초·멀칭',
+      '수확',
+      '관찰·기타'
+    ];
+
+    const DEFAULT_DRAINAGE_STATES = [
+      '정상',
+      '2~3시간 내 배수',
+      '반나절 고임',
+      '1~2일 고임',
+      '해당없음'
+    ];
+
+    function getDefaultFormConfig() {
+      return {
+        zones: [...DEFAULT_ZONES],
+        crops: [...DEFAULT_CROPS],
+        workTypes: [...DEFAULT_WORK_TYPES],
+        drainageStates: [...DEFAULT_DRAINAGE_STATES],
+        customFields: []
+      };
+    }
+
+    const DRAINAGE_STYLE = {
+      '정상': 'bg-[#e9f3ed] text-[#1f5f3b] border-[#c7dfd0]',
+      '2~3시간 내 배수': 'bg-[#eaf3fa] text-[#245982] border-[#c7dceb]',
+      '반나절 고임': 'bg-[#fdf4e3] text-[#92600e] border-[#f2dca8]',
+      '1~2일 고임': 'bg-[#fdeceb] text-[#a63026] border-[#f3c4c0]',
+      '해당없음': 'bg-[#f1f3f0] text-[#59635b] border-[#d8ddd6]'
+    };
+
+    const WORK_BADGE = {
+      '배수공사·점검': 'bg-[#eaf1f7] text-[#25547a]',
+      '토양개량·밑거름': 'bg-[#f4eee2] text-[#785322]',
+      '심토파쇄·경운': 'bg-[#efeae5] text-[#614734]',
+      '파종·정식': 'bg-[#e8f4ec] text-[#1d5e37]',
+      '자닮미생물(JMS)·관주': 'bg-[#e6f3f2] text-[#16605c]',
+      '방제(자닮유황·오일)': 'bg-[#f9f0e1] text-[#8d580f]',
+      '제초·멀칭': 'bg-[#eef3e3] text-[#4c6122]',
+      '수확': 'bg-[#f9e9ef] text-[#8c2d52]',
+      '관찰·기타': 'bg-[#f0f2ef] text-[#4d5750]'
+    };
+
+    function getSampleEntries() {
+      return [
+        {
+          id: 'sample-1',
+          date: '2026-07-12',
+          weather: '장맛비 / 23℃ / 48mm',
+          zone: '엽채류/습해주의 구역',
+          crop: '엽채류',
+          workType: '배수공사·점검',
+          drainage: '1~2일 고임',
+          materials: '배수로 정리, 왕겨·자갈 검토',
+          cost: 0,
+          memo: '[예시] 강우 다음 날에도 저지대 끝쪽 고랑에 물이 1~2일가량 고임. 성토된 황마사 흙이 물을 머금고 잘 빠지지 않아 엽채류 뿌리 썩음 우려됨. 두둑을 현재보다 10cm 더 높이고 옆 배수로를 깊게 파야 함.',
+          nextAction: '장마 소강 시 배수로 25cm 굴착 및 왕겨·자갈 층 보강',
+          photos: [],
+          customFields: {},
+          updatedAt: Date.now() - 3000
+        },
+        {
+          id: 'sample-2',
+          date: '2026-07-05',
+          weather: '구름 많음 / 26℃ / 0mm',
+          zone: '밭작물(중간)',
+          crop: '밭작물 전체',
+          workType: '토양개량·밑거름',
+          drainage: '2~3시간 내 배수',
+          materials: '완숙퇴비 15포, 왕겨 5포, 훈탄 3포, 부엽토·고토석회',
+          cost: 145000,
+          memo: '[예시] 성토한 황마사 생땅이라 유기물과 비료기가 부족함. 고추·감자·고구마·콩 식재 구역 토양개량을 위해 완숙퇴비와 왕겨·훈탄을 준비하고 고토석회 20kg을 밭 전면에 골고루 산포할 예정. 소량 비 온 뒤 2~3시간 내 배수됨.',
+          nextAction: '자재 입고 후 부엽토 혼합 및 심토파쇄·경운 작업 진행',
+          photos: [],
+          customFields: {},
+          updatedAt: Date.now() - 2000
+        },
+        {
+          id: 'sample-3',
+          date: '2026-06-28',
+          weather: '맑음 / 28℃ / 0mm',
+          zone: '유실수(고지대)',
+          crop: '체리',
+          workType: '자닮미생물(JMS)·관주',
+          drainage: '정상',
+          materials: 'JMS(자닮미생물액) 500L 배양, 20배 희석 관주',
+          cost: 18000,
+          memo: '[예시] 고지대 유실수 구역(체리·복숭아·살구)은 배수 양호. 생땅 토양 미생물 활성화를 위해 감자·부엽토·천일염 기반 JMS 배양 후 20배 희석해 나무 주위 관주 계획. 잎 상태 양호하며 예방 차원 자닮유황·자닮오일 일정 조율.',
+          nextAction: '배양 거품 정점 확인 후 이른 아침 관주 실시',
+          photos: [],
+          customFields: {},
+          updatedAt: Date.now() - 1000
+        }
+      ];
+    }
+
+    // =========================================================================
+    // 2. IndexedDB v2 영구 저장소 (entries + settings, v1 데이터 무손실 유지)
+    // =========================================================================
+    const DB_NAME = 'JadamFarmLogDB';
+    const DB_VERSION = 2;
+    const STORE_NAME = 'entries';
+    const SETTINGS_STORE = 'settings';
+    const CONFIG_KEY = 'formConfig';
+    const CHAT_KEY = 'geminiChat';
+    const LS_FALLBACK_KEY = 'jadam_farmlog_fallback_v1';
+    const LS_CONFIG_KEY = 'jadam_farmlog_config_v2';
+    const LS_CHAT_KEY = 'jadam_farmlog_chat_v1';
+    const LS_GEMINI_API_KEY = 'jadam_gemini_api_key_v1';
+    const LS_GEMINI_MODEL_KEY = 'jadam_gemini_model_v1';
+
+    let db = null;
+    let storageMode = 'indexeddb';
+
+    function openDatabase() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) {
+          storageMode = 'localstorage';
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+              database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+            if (!database.objectStoreNames.contains(SETTINGS_STORE)) {
+              database.createObjectStore(SETTINGS_STORE, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            db = e.target.result;
+            storageMode = 'indexeddb';
+            resolve(db);
+          };
+          req.onerror = () => { storageMode = 'localstorage'; resolve(null); };
+          req.onblocked = () => { storageMode = 'localstorage'; resolve(null); };
+        } catch (err) {
+          storageMode = 'localstorage';
+          resolve(null);
+        }
+      });
+    }
+
+    function normalizeConfig(raw) {
+      const def = getDefaultFormConfig();
+      if (!raw || typeof raw !== 'object') return def;
+      return {
+        zones: Array.isArray(raw.zones) && raw.zones.length ? raw.zones : def.zones,
+        crops: Array.isArray(raw.crops) && raw.crops.length ? raw.crops : def.crops,
+        workTypes: Array.isArray(raw.workTypes) && raw.workTypes.length ? raw.workTypes : def.workTypes,
+        drainageStates: Array.isArray(raw.drainageStates) && raw.drainageStates.length ? raw.drainageStates : def.drainageStates,
+        customFields: Array.isArray(raw.customFields) ? raw.customFields : []
+      };
+    }
+
+    async function dbGetConfig() {
+      if (db && db.objectStoreNames.contains(SETTINGS_STORE)) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(SETTINGS_STORE, 'readonly');
+            const req = tx.objectStore(SETTINGS_STORE).get(CONFIG_KEY);
+            req.onsuccess = () => {
+              if (req.result && req.result.value) {
+                resolve(normalizeConfig(req.result.value));
+              } else {
+                resolve(fallbackLoadConfig());
+              }
+            };
+            req.onerror = () => resolve(fallbackLoadConfig());
+          } catch (e) {
+            resolve(fallbackLoadConfig());
+          }
+        });
+      }
+      return fallbackLoadConfig();
+    }
+
+    async function dbSaveConfig(cfg) {
+      try { localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      if (db && db.objectStoreNames.contains(SETTINGS_STORE)) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(SETTINGS_STORE, 'readwrite');
+            tx.objectStore(SETTINGS_STORE).put({ key: CONFIG_KEY, value: cfg });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+      return true;
+    }
+
+    function fallbackLoadConfig() {
+      try {
+        const raw = localStorage.getItem(LS_CONFIG_KEY);
+        if (!raw) return getDefaultFormConfig();
+        return normalizeConfig(JSON.parse(raw));
+      } catch (e) {
+        return getDefaultFormConfig();
+      }
+    }
+
+    async function dbGetChat() {
+      if (db && db.objectStoreNames.contains(SETTINGS_STORE)) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(SETTINGS_STORE, 'readonly');
+            const req = tx.objectStore(SETTINGS_STORE).get(CHAT_KEY);
+            req.onsuccess = () => {
+              if (req.result && Array.isArray(req.result.value)) resolve(req.result.value);
+              else resolve(fallbackLoadChat());
+            };
+            req.onerror = () => resolve(fallbackLoadChat());
+          } catch (e) { resolve(fallbackLoadChat()); }
+        });
+      }
+      return fallbackLoadChat();
+    }
+
+    async function dbSaveChat(chatArr) {
+      try { localStorage.setItem(LS_CHAT_KEY, JSON.stringify(chatArr)); } catch (e) {}
+      if (db && db.objectStoreNames.contains(SETTINGS_STORE)) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(SETTINGS_STORE, 'readwrite');
+            tx.objectStore(SETTINGS_STORE).put({ key: CHAT_KEY, value: chatArr });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      }
+      return true;
+    }
+
+    function fallbackLoadChat() {
+      try {
+        const raw = localStorage.getItem(LS_CHAT_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    async function dbGetAll() {
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve(fallbackLoad());
+          } catch (e) {
+            resolve(fallbackLoad());
+          }
+        });
+      }
+      return fallbackLoad();
+    }
+
+    async function dbPut(entry) {
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(entry);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => { fallbackSave(entries); resolve(false); };
+          } catch (e) {
+            fallbackSave(entries);
+            resolve(false);
+          }
+        });
+      }
+      fallbackSave(entries);
+      return true;
+    }
+
+    async function dbDelete(id) {
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => { fallbackSave(entries); resolve(false); };
+          } catch (e) {
+            fallbackSave(entries);
+            resolve(false);
+          }
+        });
+      }
+      fallbackSave(entries);
+      return true;
+    }
+
+    async function dbReplaceAll(newEntries) {
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.clear();
+            newEntries.forEach((item) => store.put(item));
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => { fallbackSave(newEntries); resolve(false); };
+          } catch (e) {
+            fallbackSave(newEntries);
+            resolve(false);
+          }
+        });
+      }
+      fallbackSave(newEntries);
+      return true;
+    }
+
+    function fallbackLoad() {
+      try {
+        const raw = localStorage.getItem(LS_FALLBACK_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        storageMode = 'memory';
+        return [];
+      }
+    }
+
+    function fallbackSave(data) {
+      try {
+        localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(data));
+      } catch (e) {
+        storageMode = 'memory';
+        showToast('브라우저 저장 용량 한계로 메모리에만 유지됩니다. JSON 백업을 권장합니다.', 'warning');
+      }
+    }
+
+    function updateStorageBadge() {
+      const el = document.getElementById('storageBadge');
+      const info = document.getElementById('backupStorageInfo');
+      if (storageMode === 'indexeddb') {
+        el.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#e9f3ed] text-[#1f5f3b] border border-[#cde0d3]';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#1f5f3b]"></span>IndexedDB 자동저장';
+      } else if (storageMode === 'localstorage') {
+        el.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#fdf4e3] text-[#92600e] border border-[#f2dca8]';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#b47412]"></span>브라우저 임시저장';
+      } else {
+        el.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#fdeceb] text-[#a63026] border border-[#f3c4c0]';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#a63026]"></span>메모리 모드(백업 권장)';
+      }
+
+      if (info) {
+        const totalPhotos = entries.reduce((sum, e) => sum + (e.photos ? e.photos.length : 0), 0);
+        const cfCount = formConfig.customFields.length;
+        info.textContent = `저장소: ${storageMode === 'indexeddb' ? 'IndexedDB' : '보조 저장소'} · 일지 ${entries.length}건 · 사진 ${totalPhotos}장 · 추가항목 ${cfCount}개`;
+      }
+    }
+
+    // =========================================================================
+    // 3. 앱 상태 & 유틸리티
+    // =========================================================================
+    let entries = [];
+    let formConfig = getDefaultFormConfig();
+    let geminiChat = [];
+    let geminiSending = false;
+    let sortDir = 'desc';
+    let modalPhotos = [];
+    let quickUploadTargetId = null;
+    let lightboxState = { entryId: null, index: 0 };
+    let pendingConfirmCallback = null;
+
+    function uid(prefix = 'log') {
+      return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatWon(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('ko-KR') + '원';
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes < 1024) return (bytes || 0) + 'B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + 'KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getActiveCustomFields() {
+      return (formConfig.customFields || []).filter((f) => f.enabled !== false);
+    }
+
+    function getTableCustomFields() {
+      return getActiveCustomFields().filter((f) => f.showInTable !== false);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-[#1f5f3b] text-white border-[#184b2e]',
+        warning: 'bg-[#92600e] text-white border-[#754c0b]',
+        error: 'bg-[#a63026] text-white border-[#82241c]',
+        info: 'bg-[#285a84] text-white border-[#1f4769]'
+      };
+      toast.className = `toast-enter pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 ${colors[type] || colors.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    // =========================================================================
+    // 4. 이미지 압축 및 처리
+    // =========================================================================
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 1280, quality = 0.78) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const out = canvas.toDataURL('image/jpeg', quality);
+          resolve({ dataUrl: out, size: Math.round((out.length * 3) / 4), width: w, height: h });
+        };
+        img.onerror = () => resolve({ dataUrl, size: Math.round((dataUrl.length * 3) / 4) });
+        img.src = dataUrl;
+      });
+    }
+
+    async function processImageFiles(fileList, shouldCompress = true) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) {
+        showToast('이미지 파일만 첨부할 수 있습니다.', 'warning');
+        return [];
+      }
+      const results = [];
+      for (const file of files) {
+        try {
+          const rawUrl = await readFileAsDataUrl(file);
+          if (shouldCompress) {
+            const compressed = await compressImageDataUrl(rawUrl, 1280, 0.78);
+            results.push({
+              id: uid('ph'),
+              name: file.name || 'photo.jpg',
+              dataUrl: compressed.dataUrl,
+              size: compressed.size,
+              originalSize: file.size || compressed.size,
+              compressed: true
+            });
+          } else {
+            results.push({
+              id: uid('ph'),
+              name: file.name || 'photo.jpg',
+              dataUrl: rawUrl,
+              size: file.size || Math.round((rawUrl.length * 3) / 4),
+              originalSize: file.size || Math.round((rawUrl.length * 3) / 4),
+              compressed: false
+            });
+          }
+        } catch (err) {
+          showToast(`"${file.name}" 처리 중 오류가 발생했습니다.`, 'error');
+        }
+      }
+      return results;
+    }
+
+    // =========================================================================
+    // 5. 동적 드롭다운 · 커스텀 필드 동기화 & 필터링
+    // =========================================================================
+    function syncAllSelects() {
+      const fill = (id, list, firstLabel) => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = firstLabel ? `<option value="">${firstLabel}</option>` : '';
+        list.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          sel.appendChild(opt);
+        });
+        if (prev && list.includes(prev)) sel.value = prev;
+      };
+
+      fill('filterZone', formConfig.zones, '전체 구역');
+      fill('filterWork', formConfig.workTypes, '전체 작업 구분');
+      fill('filterDrainage', formConfig.drainageStates, '전체 배수 상태');
+
+      fill('fZone', formConfig.zones, '');
+      fill('fWorkType', formConfig.workTypes, '');
+      fill('fDrainage', formConfig.drainageStates, '');
+      refreshCropFilterOptions();
+    }
+
+    function refreshCropFilterOptions() {
+      const sel = document.getElementById('filterCrop');
+      const prev = sel.value;
+      const entryCrops = entries.map((e) => (e.crop || '').trim()).filter(Boolean);
+      const uniqueCrops = [...new Set([...formConfig.crops, ...entryCrops])];
+
+      sel.innerHTML = '<option value="">전체 작물</option>';
+      uniqueCrops.forEach((crop) => {
+        const opt = document.createElement('option');
+        opt.value = crop;
+        opt.textContent = crop;
+        sel.appendChild(opt);
+      });
+      if (uniqueCrops.includes(prev)) sel.value = prev;
+    }
+
+    function syncModalCropSelect(zone, selectedCrop = '') {
+      const sel = document.getElementById('fCropSelect');
+      const customInput = document.getElementById('fCropCustom');
+      const zoneList = (ZONE_CROPS[zone] || []).filter((c) => formConfig.crops.includes(c));
+      const others = formConfig.crops.filter((c) => !zoneList.includes(c));
+      const ordered = [...zoneList, ...others];
+
+      sel.innerHTML = '';
+      ordered.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = zoneList.includes(c) || zoneList.length === 0 ? c : `${c} (타 구역)`;
+        sel.appendChild(opt);
+      });
+      const customOpt = document.createElement('option');
+      customOpt.value = '__custom__';
+      customOpt.textContent = '직접 입력...';
+      sel.appendChild(customOpt);
+
+      if (selectedCrop && !ordered.includes(selectedCrop)) {
+        sel.value = '__custom__';
+        customInput.classList.remove('hidden');
+        customInput.value = selectedCrop;
+      } else {
+        sel.value = selectedCrop || ordered[0] || '전체/공통';
+        customInput.classList.add('hidden');
+        customInput.value = '';
+      }
+    }
+
+    function renderCustomFieldsInForm(values = {}) {
+      const active = getActiveCustomFields();
+      const section = document.getElementById('customFieldsFormSection');
+      const container = document.getElementById('customFieldsContainer');
+      if (!active.length) {
+        section.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+      container.innerHTML = active.map((f) => {
+        const val = values && values[f.id] !== undefined ? values[f.id] : '';
+        const unitLabel = f.unit ? ` <span class="text-[#6d7a70] font-normal">(${escapeHtml(f.unit)})</span>` : '';
+        const fieldId = `cf-input-${escapeHtml(f.id)}`;
+        const baseCls = 'w-full px-3 py-2 text-sm rounded-lg border border-[#cfd6cb] bg-white focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 focus:border-[#1f5f3b]';
+
+        if (f.type === 'select') {
+          const opts = (f.options || []).map((o) =>
+            `<option value="${escapeHtml(o)}" ${val === o ? 'selected' : ''}>${escapeHtml(o)}</option>`
+          ).join('');
+          return `<div>
+            <label for="${fieldId}" class="block text-xs font-semibold text-[#2d3a31] mb-1">${escapeHtml(f.label)}${unitLabel}</label>
+            <select id="${fieldId}" data-custom-field="${escapeHtml(f.id)}" class="${baseCls}">
+              <option value="">선택 안 함</option>
+              ${opts}
+            </select>
+          </div>`;
+        }
+        if (f.type === 'textarea') {
+          return `<div class="sm:col-span-2 lg:col-span-3">
+            <label for="${fieldId}" class="block text-xs font-semibold text-[#2d3a31] mb-1">${escapeHtml(f.label)}${unitLabel}</label>
+            <textarea id="${fieldId}" data-custom-field="${escapeHtml(f.id)}" rows="2" placeholder="${escapeHtml(f.unit ? f.unit + ' 입력' : '')}" class="${baseCls}">${escapeHtml(val)}</textarea>
+          </div>`;
+        }
+        const inputType = f.type === 'number' ? 'number' : (f.type === 'date' ? 'date' : 'text');
+        const stepAttr = f.type === 'number' ? 'step="any"' : '';
+        return `<div>
+          <label for="${fieldId}" class="block text-xs font-semibold text-[#2d3a31] mb-1">${escapeHtml(f.label)}${unitLabel}</label>
+          <input id="${fieldId}" type="${inputType}" ${stepAttr} data-custom-field="${escapeHtml(f.id)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.unit ? '예: ' + f.unit : '')}" class="${baseCls}" />
+        </div>`;
+      }).join('');
+    }
+
+    function collectCustomFieldValues() {
+      const result = {};
+      document.querySelectorAll('#customFieldsContainer [data-custom-field]').forEach((el) => {
+        result[el.dataset.customField] = el.value.trim();
+      });
+      return result;
+    }
+
+    function getFilteredEntries() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const fZone = document.getElementById('filterZone').value;
+      const fCrop = document.getElementById('filterCrop').value;
+      const fWork = document.getElementById('filterWork').value;
+      const fDrain = document.getElementById('filterDrainage').value;
+
+      const filtered = entries.filter((e) => {
+        if (fZone && e.zone !== fZone) return false;
+        if (fCrop && e.crop !== fCrop) return false;
+        if (fWork && e.workType !== fWork) return false;
+        if (fDrain && e.drainage !== fDrain) return false;
+        if (q) {
+          const cfText = e.customFields ? Object.values(e.customFields).join(' ') : '';
+          const hay = [
+            e.date, e.weather, e.zone, e.crop, e.workType,
+            e.drainage, e.materials, e.memo, e.nextAction, cfText,
+            ...(e.photos || []).map((p) => p.name)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const cmp = (a.date || '').localeCompare(b.date || '');
+        if (cmp !== 0) return sortDir === 'desc' ? -cmp : cmp;
+        return sortDir === 'desc' ? (b.updatedAt || 0) - (a.updatedAt || 0) : (a.updatedAt || 0) - (b.updatedAt || 0);
+      });
+
+      return filtered;
+    }
+
+    // =========================================================================
+    // 6. 메인 렌더링 (요약 카드 + 동적 테이블)
+    // =========================================================================
+    function renderTableHead(tableCustomFields) {
+      const table = document.getElementById('farmTable');
+      table.style.minWidth = `${1580 + tableCustomFields.length * 135}px`;
+
+      const customThs = tableCustomFields.map((f) => {
+        const unit = f.unit ? ` (${escapeHtml(f.unit)})` : '';
+        return `<th class="min-w-[120px]">${escapeHtml(f.label)}${unit}</th>`;
+      }).join('');
+
+      document.getElementById('tableHead').innerHTML = `
+        <tr>
+          <th class="sticky-col-left w-[108px]">날짜</th>
+          <th class="w-[132px]">날씨 / 기온 / 강수</th>
+          <th class="w-[162px]">구역</th>
+          <th class="w-[110px]">대상 작물</th>
+          <th class="w-[162px]">작업 구분</th>
+          <th class="w-[142px]">배수 상태</th>
+          <th class="w-[190px]">자재 · 투입량 / 희석배수</th>
+          <th class="w-[96px] text-right">비용(원)</th>
+          <th class="min-w-[240px]">세부 내용 / 관찰 메모</th>
+          <th class="min-w-[175px]">다음 할 일</th>
+          ${customThs}
+          <th class="w-[150px]">첨부 사진</th>
+          <th class="sticky-col-right w-[84px] text-center">관리</th>
+        </tr>
+      `;
+    }
+
+    function renderAll() {
+      syncAllSelects();
+      const tableCustomFields = getTableCustomFields();
+      renderTableHead(tableCustomFields);
+
+      const list = getFilteredEntries();
+      const tbody = document.getElementById('tableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      const totalCost = list.reduce((sum, e) => sum + (Number(e.cost) || 0), 0);
+      const totalPhotos = list.reduce((sum, e) => sum + ((e.photos && e.photos.length) || 0), 0);
+      const delayAll = entries.filter((e) => e.drainage === '1~2일 고임').length;
+
+      document.getElementById('kpiTotalCount').textContent = `${list.length}건`;
+      document.getElementById('kpiFilteredNote').textContent =
+        list.length === entries.length ? `전체 ${entries.length}건 표시` : `전체 ${entries.length}건 중 필터됨`;
+      document.getElementById('kpiTotalCost').textContent = formatWon(totalCost);
+      document.getElementById('kpiTotalPhotos').textContent = `${totalPhotos}장`;
+      document.getElementById('kpiDrainageAlert').textContent = `${delayAll}건`;
+
+      const drainCard = document.getElementById('kpiDrainageCard');
+      if (delayAll > 0) drainCard.classList.add('border-[#edc4c0]', 'bg-[#fffaf9]');
+      else drainCard.classList.remove('border-[#edc4c0]', 'bg-[#fffaf9]');
+
+      document.getElementById('tableSummaryLine').textContent = `표시 중: ${list.length}건 / 전체 ${entries.length}건 · 합계 ${formatWon(totalCost)}`;
+      document.getElementById('customFieldStatusLine').textContent = `추가 항목: ${getActiveCustomFields().length}개`;
+      document.getElementById('sortLabel').textContent = sortDir === 'desc' ? '날짜 최신순' : '날짜 오래된순';
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = list.map((row) => renderRowHtml(row, tableCustomFields)).join('');
+      }
+
+      updateStorageBadge();
+      updateGeminiContextCount();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRowHtml(row, tableCustomFields) {
+      const drainClass = DRAINAGE_STYLE[row.drainage] || DRAINAGE_STYLE['해당없음'];
+      const workClass = WORK_BADGE[row.workType] || WORK_BADGE['관찰·기타'];
+      const photos = Array.isArray(row.photos) ? row.photos : [];
+
+      const drainSet = formConfig.drainageStates.includes(row.drainage)
+        ? formConfig.drainageStates
+        : [...formConfig.drainageStates, row.drainage];
+      const drainOptions = drainSet.map(
+        (d) => `<option value="${escapeHtml(d)}" ${row.drainage === d ? 'selected' : ''}>${escapeHtml(d)}</option>`
+      ).join('');
+
+      const customTds = tableCustomFields.map((f) => {
+        const val = row.customFields && row.customFields[f.id] ? row.customFields[f.id] : '';
+        return `<td class="text-xs text-[#2d3a31] leading-snug whitespace-pre-wrap">${val ? escapeHtml(val) : '<span class="text-[#a0aaa2]">-</span>'}</td>`;
+      }).join('');
+
+      const thumbsHtml = photos.slice(0, 3).map(
+        (p, idx) => `
+          <button type="button" data-action="lightbox" data-id="${escapeHtml(row.id)}" data-idx="${idx}" title="${escapeHtml(p.name)} (클릭하여 크게 보기)"
+            class="w-10 h-10 rounded-lg overflow-hidden border border-[#cfd6cb] hover:border-[#1f5f3b] shrink-0 bg-[#f0f2ed] cursor-pointer relative group">
+            <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
+          </button>`
+      ).join('');
+
+      const extraCount = photos.length > 3
+        ? `<button type="button" data-action="lightbox" data-id="${escapeHtml(row.id)}" data-idx="3" class="w-10 h-10 rounded-lg bg-[#edf3ee] text-[#1f5f3b] border border-[#cde0d3] text-xs font-bold shrink-0 cursor-pointer">+${photos.length - 3}</button>`
+        : '';
+
+      return `
+        <tr data-row-id="${escapeHtml(row.id)}">
+          <td class="sticky-col-left font-semibold text-[#1f2922] whitespace-nowrap tabular-nums">
+            ${escapeHtml(row.date || '-')}
+          </td>
+          <td class="text-[#3a473e] text-xs leading-snug">
+            ${escapeHtml(row.weather || '-')}
+          </td>
+          <td>
+            <span class="inline-block whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded-md bg-[#f2f4ef] text-[#2e3b32] border border-[#e0e5dc]">
+              ${escapeHtml(row.zone || '-')}
+            </span>
+          </td>
+          <td class="font-medium text-[#1f2922]">
+            ${escapeHtml(row.crop || '-')}
+          </td>
+          <td>
+            <span class="inline-block whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded-md ${workClass}">
+              ${escapeHtml(row.workType || '-')}
+            </span>
+          </td>
+          <td>
+            <select data-action="inline-drainage" data-id="${escapeHtml(row.id)}"
+              class="inline-select text-xs font-semibold px-2 py-1 rounded-md border ${drainClass} focus:outline-none focus:ring-2 focus:ring-[#1f5f3b]/25 min-w-[126px] w-full"
+              aria-label="배수 상태 변경">
+              ${drainOptions}
+            </select>
+          </td>
+          <td class="text-xs text-[#2d3a31] leading-snug">
+            ${escapeHtml(row.materials || '-')}
+          </td>
+          <td class="text-right font-medium tabular-nums whitespace-nowrap text-[#1f2922]">
+            ${Number(row.cost) ? Number(row.cost).toLocaleString('ko-KR') : '0'}
+          </td>
+          <td class="text-xs text-[#313e35] leading-relaxed">
+            <div class="line-clamp-3 whitespace-pre-wrap" title="${escapeHtml(row.memo || '')}">${escapeHtml(row.memo || '-')}</div>
+          </td>
+          <td class="text-xs text-[#1f5f3b] leading-snug font-medium">
+            ${escapeHtml(row.nextAction || '-')}
+          </td>
+          ${customTds}
+          <td>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${thumbsHtml}
+              ${extraCount}
+              <button type="button" data-action="quick-photo" data-id="${escapeHtml(row.id)}"
+                title="이 행에 사진 추가 (또는 파일 드래그 앤 드롭)"
+                class="w-10 h-10 rounded-lg border border-dashed border-[#b6c4b9] hover:border-[#1f5f3b] hover:bg-[#edf3ee] text-[#5a665d] hover:text-[#1f5f3b] flex items-center justify-center shrink-0 transition cursor-pointer">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            ${photos.length ? `<div class="text-[10px] text-[#6d7a70] mt-1">${photos.length}장 첨부됨</div>` : ''}
+          </td>
+          <td class="sticky-col-right text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-action="edit" data-id="${escapeHtml(row.id)}" title="수정"
+                class="p-1.5 rounded-lg hover:bg-[#edf3ee] text-[#1f5f3b] cursor-pointer">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(row.id)}" title="삭제"
+                class="p-1.5 rounded-lg hover:bg-[#fdeceb] text-[#a63026] cursor-pointer">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 일지 추가 / 수정 모달 로직
+    // =========================================================================
+    function openEntryModal(entry = null) {
+      syncAllSelects();
+      const modal = document.getElementById('entryModal');
+      const title = document.getElementById('entryModalTitle');
+
+      if (entry) {
+        title.textContent = '영농일지 수정';
+        document.getElementById('fId').value = entry.id;
+        document.getElementById('fDate').value = entry.date || todayISO();
+        document.getElementById('fWeather').value = entry.weather || '';
+        const z = formConfig.zones.includes(entry.zone) ? entry.zone : formConfig.zones[0];
+        document.getElementById('fZone').value = z;
+        syncModalCropSelect(z, entry.crop || '');
+        document.getElementById('fWorkType').value = formConfig.workTypes.includes(entry.workType) ? entry.workType : formConfig.workTypes[0];
+        document.getElementById('fDrainage').value = formConfig.drainageStates.includes(entry.drainage) ? entry.drainage : formConfig.drainageStates[0];
+        document.getElementById('fCost').value = entry.cost || 0;
+        document.getElementById('fMaterials').value = entry.materials || '';
+        document.getElementById('fMemo').value = entry.memo || '';
+        document.getElementById('fNextAction').value = entry.nextAction || '';
+        renderCustomFieldsInForm(entry.customFields || {});
+        modalPhotos = (entry.photos || []).map((p) => ({ ...p }));
+      } else {
+        title.textContent = '새 영농일지 추가';
+        document.getElementById('fId').value = '';
+        document.getElementById('fDate').value = todayISO();
+        document.getElementById('fWeather').value = '';
+        const defZone = formConfig.zones[1] || formConfig.zones[0];
+        document.getElementById('fZone').value = defZone;
+        syncModalCropSelect(defZone, '');
+        document.getElementById('fWorkType').value = formConfig.workTypes.includes('토양개량·밑거름') ? '토양개량·밑거름' : formConfig.workTypes[0];
+        document.getElementById('fDrainage').value = formConfig.drainageStates[0];
+        document.getElementById('fCost').value = '';
+        document.getElementById('fMaterials').value = '';
+        document.getElementById('fMemo').value = '';
+        document.getElementById('fNextAction').value = '';
+        renderCustomFieldsInForm({});
+        modalPhotos = [];
+      }
+
+      renderModalPhotos();
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entryModal').classList.add('hidden');
+      modalPhotos = [];
+    }
+
+    function renderModalPhotos() {
+      const wrap = document.getElementById('modalPhotoPreview');
+      const hint = document.getElementById('modalPhotoHint');
+      if (!modalPhotos.length) {
+        wrap.innerHTML = '';
+        hint.textContent = '여기로 이미지를 끌어다 놓거나 [사진 선택]을 눌러 첨부하세요.';
+        return;
+      }
+      hint.textContent = `총 ${modalPhotos.length}장 첨부됨 (저장 시 IndexedDB에 보관됩니다)`;
+      wrap.innerHTML = modalPhotos.map((p, idx) => `
+        <div class="relative rounded-lg overflow-hidden border border-[#cfd6cb] bg-white group">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-20 object-cover" />
+          <div class="px-1.5 py-0.5 text-[10px] text-[#4b564e] truncate bg-white/95 border-t border-[#ecefe8]" title="${escapeHtml(p.name)}">
+            ${escapeHtml(p.name)} · ${formatBytes(p.size)}
+          </div>
+          <button type="button" data-remove-modal-photo="${idx}"
+            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer"
+            aria-label="사진 삭제">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function handleEntrySubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('fId').value || uid('log');
+      const cropSel = document.getElementById('fCropSelect').value;
+      const cropVal = cropSel === '__custom__'
+        ? document.getElementById('fCropCustom').value.trim() || '기타 작물'
+        : cropSel;
+
+      const existingIdx = entries.findIndex((item) => item.id === id);
+      const prevCustom = existingIdx >= 0 && entries[existingIdx].customFields ? entries[existingIdx].customFields : {};
+      const customFields = { ...prevCustom, ...collectCustomFieldValues() };
+
+      const record = {
+        id,
+        date: document.getElementById('fDate').value || todayISO(),
+        weather: document.getElementById('fWeather').value.trim(),
+        zone: document.getElementById('fZone').value,
+        crop: cropVal,
+        workType: document.getElementById('fWorkType').value,
+        drainage: document.getElementById('fDrainage').value,
+        materials: document.getElementById('fMaterials').value.trim(),
+        cost: Math.max(0, Number(document.getElementById('fCost').value) || 0),
+        memo: document.getElementById('fMemo').value.trim(),
+        nextAction: document.getElementById('fNextAction').value.trim(),
+        photos: modalPhotos.map((p) => ({ ...p })),
+        customFields,
+        updatedAt: Date.now()
+      };
+
+      if (existingIdx >= 0) entries[existingIdx] = record;
+      else entries.unshift(record);
+
+      await dbPut(record);
+      renderAll();
+
+      const keepOpen = document.getElementById('fKeepOpen').checked;
+      if (keepOpen) {
+        // 연속 입력 모드: 날짜·구역·날씨는 유지하고 나머지 입력값 초기화
+        document.getElementById('fId').value = '';
+        document.getElementById('entryModalTitle').textContent = '새 영농일지 추가 (연속 입력)';
+        document.getElementById('fCost').value = '';
+        document.getElementById('fMaterials').value = '';
+        document.getElementById('fMemo').value = '';
+        document.getElementById('fNextAction').value = '';
+        renderCustomFieldsInForm({});
+        modalPhotos = [];
+        renderModalPhotos();
+        showToast(existingIdx >= 0 ? '수정되었습니다. 이어서 새 일지를 입력하세요.' : '저장되었습니다. 이어서 다음 일지를 입력하세요.', 'success');
+      } else {
+        closeEntryModal();
+        showToast(existingIdx >= 0 ? '영농일지가 수정되었습니다.' : '새 영농일지가 저장되었습니다.', 'success');
+      }
+    }
+
+    // =========================================================================
+    // 8. 폼 설정 모달 (커스텀 필드 & 드롭다운 선택지 확장)
+    // =========================================================================
+    const TYPE_LABELS = {
+      text: '텍스트',
+      number: '숫자',
+      select: '선택',
+      textarea: '긴 메모',
+      date: '날짜'
+    };
+
+    function openSchemaModal(tab = 'fields') {
+      switchSchemaTab(tab);
+      renderSchemaCustomFieldsList();
+      renderSchemaOptionsList();
+      document.getElementById('schemaModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSchemaModal() {
+      document.getElementById('schemaModal').classList.add('hidden');
+      renderAll();
+      // 일지 모달이 열려 있으면 변경된 항목을 즉시 반영
+      if (!document.getElementById('entryModal').classList.contains('hidden')) {
+        const curCustom = collectCustomFieldValues();
+        const curZone = document.getElementById('fZone').value;
+        const curCropSel = document.getElementById('fCropSelect').value;
+        const curCrop = curCropSel === '__custom__' ? document.getElementById('fCropCustom').value : curCropSel;
+        syncAllSelects();
+        if (formConfig.zones.includes(curZone)) document.getElementById('fZone').value = curZone;
+        syncModalCropSelect(document.getElementById('fZone').value, curCrop);
+        renderCustomFieldsInForm(curCustom);
+      }
+    }
+
+    function switchSchemaTab(tab) {
+      const isFields = tab === 'fields';
+      document.getElementById('schemaPanelFields').classList.toggle('hidden', !isFields);
+      document.getElementById('schemaPanelOptions').classList.toggle('hidden', isFields);
+
+      document.getElementById('tabCustomFields').className = isFields
+        ? 'schema-tab px-3.5 py-2 text-sm font-semibold border-b-2 border-[#1f5f3b] text-[#1f5f3b] cursor-pointer'
+        : 'schema-tab px-3.5 py-2 text-sm font-medium border-b-2 border-transparent text-[#5a665d] hover:text-[#1f2922] cursor-pointer';
+      document.getElementById('tabOptions').className = !isFields
+        ? 'schema-tab px-3.5 py-2 text-sm font-semibold border-b-2 border-[#1f5f3b] text-[#1f5f3b] cursor-pointer'
+        : 'schema-tab px-3.5 py-2 text-sm font-medium border-b-2 border-transparent text-[#5a665d] hover:text-[#1f2922] cursor-pointer';
+    }
+
+    function renderSchemaCustomFieldsList() {
+      const wrap = document.getElementById('customFieldsList');
+      const list = formConfig.customFields || [];
+      if (!list.length) {
+        wrap.innerHTML = `<div class="rounded-xl border border-dashed border-[#cfd6cb] py-6 text-center text-xs text-[#6d7a70]">
+          아직 추가된 항목이 없습니다. 위에서 <strong>토양 pH</strong>, <strong>살포량(L)</strong>, <strong>작업 인원</strong> 같은 항목을 추가해 보세요.
+        </div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map((f, idx) => `
+        <div class="rounded-xl border border-[#dfe4da] bg-white px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${f.enabled === false ? 'opacity-60' : ''}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-semibold text-sm text-[#1f2922]">${escapeHtml(f.label)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-[#edf3ee] text-[#1f5f3b] font-medium">${TYPE_LABELS[f.type] || f.type}</span>
+              ${f.unit ? `<span class="text-[11px] text-[#5a665d]">단위: ${escapeHtml(f.unit)}</span>` : ''}
+              ${f.enabled === false ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f1f3f0] text-[#5a665d]">숨김됨</span>` : ''}
+            </div>
+            ${f.type === 'select' && f.options?.length ? `<div class="text-[11px] text-[#6d7a70] mt-0.5">선택지: ${escapeHtml(f.options.join(', '))}</div>` : ''}
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <label class="inline-flex items-center gap-1 text-[11px] text-[#3a473e] cursor-pointer mr-1">
+              <input type="checkbox" data-cf-table="${idx}" ${f.showInTable !== false ? 'checked' : ''} class="accent-[#1f5f3b]" />
+              <span>표 표시</span>
+            </label>
+            <button type="button" data-cf-toggle="${idx}" class="px-2 py-1 rounded border border-[#cfd6cb] text-[11px] font-medium hover:bg-[#f2f5ef] cursor-pointer">
+              ${f.enabled === false ? '사용' : '숨김'}
+            </button>
+            <button type="button" data-cf-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded border border-[#cfd6cb] hover:bg-[#f2f5ef] disabled:opacity-35 cursor-pointer" title="위로">
+              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" data-cf-down="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} class="p-1 rounded border border-[#cfd6cb] hover:bg-[#f2f5ef] disabled:opacity-35 cursor-pointer" title="아래로">
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" data-cf-del="${idx}" class="p-1 rounded border border-[#f0cbc7] text-[#a63026] hover:bg-[#fdeceb] cursor-pointer" title="삭제">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSchemaOptionsList() {
+      const cat = document.getElementById('optCategorySelect').value;
+      const list = formConfig[cat] || [];
+      const wrap = document.getElementById('optionItemsList');
+      wrap.innerHTML = list.map((item, idx) => `
+        <div class="rounded-lg border border-[#e0e5dc] bg-white px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-sm text-[#1f2922] truncate">${escapeHtml(item)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-opt-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded border border-[#cfd6cb] hover:bg-[#f2f5ef] disabled:opacity-35 cursor-pointer" title="위로">
+              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" data-opt-down="${idx}" ${idx === list.length - 1 ? 'disabled' : ''} class="p-1 rounded border border-[#cfd6cb] hover:bg-[#f2f5ef] disabled:opacity-35 cursor-pointer" title="아래로">
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" data-opt-del="${idx}" ${list.length <= 1 ? 'disabled' : ''} class="p-1 rounded border border-[#f0cbc7] text-[#a63026] hover:bg-[#fdeceb] disabled:opacity-35 cursor-pointer" title="삭제">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. 라이트박스 (큰 사진 보기 & 개별 삭제)
+    // =========================================================================
+    function openLightbox(entryId, index = 0) {
+      const entry = entries.find((e) => e.id === entryId);
+      if (!entry || !entry.photos || !entry.photos.length) return;
+      lightboxState = { entryId, index: Math.max(0, Math.min(index, entry.photos.length - 1)) };
+      renderLightbox();
+      document.getElementById('lightboxModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderLightbox() {
+      const entry = entries.find((e) => e.id === lightboxState.entryId);
+      if (!entry || !entry.photos || !entry.photos.length) { closeLightbox(); return; }
+      const p = entry.photos[lightboxState.index];
+      document.getElementById('lbImage').src = p.dataUrl;
+      document.getElementById('lbTitle').textContent = `${entry.date} · ${entry.crop} — ${p.name}`;
+      document.getElementById('lbMeta').textContent = `${lightboxState.index + 1} / ${entry.photos.length} · ${formatBytes(p.size)}${p.compressed ? ' (최적화됨)' : ''}`;
+      const multi = entry.photos.length > 1;
+      document.getElementById('lbPrev').style.visibility = multi ? 'visible' : 'hidden';
+      document.getElementById('lbNext').style.visibility = multi ? 'visible' : 'hidden';
+      document.getElementById('lbMobileNav').style.display = multi ? 'flex' : 'none';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+      document.getElementById('lbImage').src = '';
+      lightboxState = { entryId: null, index: 0 };
+    }
+
+    function stepLightbox(delta) {
+      const entry = entries.find((e) => e.id === lightboxState.entryId);
+      if (!entry || !entry.photos || entry.photos.length < 2) return;
+      lightboxState.index = (lightboxState.index + delta + entry.photos.length) % entry.photos.length;
+      renderLightbox();
+    }
+
+    // =========================================================================
+    // 10. 엑셀(.xlsx) 내보내기 (UTF-8 BOM CSV 폴백 포함) & JSON 백업/복원
+    // =========================================================================
+    function buildExportRows(list) {
+      const activeCustom = getActiveCustomFields();
+      return list.map((e, idx) => {
+        const photos = e.photos || [];
+        const row = {
+          '번호': idx + 1,
+          '날짜': e.date || '',
+          '날씨/기온/강수': e.weather || '',
+          '구역': e.zone || '',
+          '대상 작물': e.crop || '',
+          '작업 구분': e.workType || '',
+          '배수 상태': e.drainage || '',
+          '자재·투입량/희석배수': e.materials || '',
+          '비용(원)': Number(e.cost) || 0,
+          '세부 내용/관찰 메모': e.memo || '',
+          '다음 할 일': e.nextAction || ''
+        };
+        activeCustom.forEach((f) => {
+          const header = f.unit ? `${f.label}(${f.unit})` : f.label;
+          row[header] = (e.customFields && e.customFields[f.id]) || '';
+        });
+        row['첨부 사진 수'] = photos.length;
+        row['사진 파일명'] = photos.map((p) => p.name).join(', ');
+        return row;
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 250);
+    }
+
+    function exportCsv(list, label = '전체') {
+      const rows = buildExportRows(list);
+      if (!rows.length) { showToast('내보낼 영농일지가 없습니다.', 'warning'); return; }
+      const headers = Object.keys(rows[0]);
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(csvCell).join(','), ...rows.map((r) => headers.map((h) => csvCell(r[h])).join(','))];
+      downloadBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), `영농일지_${label}_${todayISO()}.csv`);
+      showToast(`CSV 파일(${list.length}건)을 내려받았습니다.`, 'success');
+    }
+
+    function exportXlsx(list, label = '전체') {
+      const rows = buildExportRows(list);
+      if (!rows.length) { showToast('내보낼 영농일지가 없습니다.', 'warning'); return; }
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 라이브러리를 불러오지 못해 UTF-8 CSV로 자동 저장합니다.', 'warning');
+        exportCsv(list, label);
+        return;
+      }
+      try {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const colCount = Object.keys(rows[0]).length;
+        ws['!cols'] = Array.from({ length: colCount }, (_, i) => {
+          if (i === 0) return { wch: 6 };
+          if (i === 1) return { wch: 12 };
+          if (i === 9) return { wch: 42 };
+          return { wch: 20 };
+        });
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '영농일지');
+        XLSX.writeFile(wb, `영농일지_${label}_${todayISO()}.xlsx`);
+        showToast(`엑셀 파일(${list.length}건)을 내려받았습니다.`, 'success');
+      } catch (err) {
+        showToast('엑셀 변환 중 오류가 발생해 CSV로 자동 저장합니다.', 'warning');
+        exportCsv(list, label);
+      }
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        app: '자연닮음 영농일지',
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        formConfig,
+        geminiChat,
+        entries
+      };
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' }), `자연닮음_영농일지_백업_${todayISO()}.json`);
+      showToast(`전체 백업 파일(일지 ${entries.length}건·추가항목 ${formConfig.customFields.length}개)을 내려받았습니다.`, 'success');
+    }
+
+    async function handleJsonImport(file) {
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const imported = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : null);
+        if (!imported) {
+          showToast('올바른 영농일지 JSON 백업 형식이 아닙니다.', 'error');
+          return;
+        }
+        const normalized = imported.map((item) => ({
+          id: item.id || uid('log'),
+          date: item.date || todayISO(),
+          weather: item.weather || '',
+          zone: item.zone || '공통/기타',
+          crop: item.crop || '전체/공통',
+          workType: item.workType || '관찰·기타',
+          drainage: item.drainage || '해당없음',
+          materials: item.materials || '',
+          cost: Number(item.cost) || 0,
+          memo: item.memo || '',
+          nextAction: item.nextAction || '',
+          photos: Array.isArray(item.photos) ? item.photos : [],
+          customFields: item.customFields && typeof item.customFields === 'object' ? item.customFields : {},
+          updatedAt: item.updatedAt || Date.now()
+        }));
+
+        const mode = document.querySelector('input[name="restoreMode"]:checked')?.value || 'merge';
+        if (parsed.formConfig) {
+          const impCfg = normalizeConfig(parsed.formConfig);
+          if (mode === 'replace') {
+            formConfig = impCfg;
+          } else {
+            formConfig.zones = [...new Set([...formConfig.zones, ...impCfg.zones])];
+            formConfig.crops = [...new Set([...formConfig.crops, ...impCfg.crops])];
+            formConfig.workTypes = [...new Set([...formConfig.workTypes, ...impCfg.workTypes])];
+            formConfig.drainageStates = [...new Set([...formConfig.drainageStates, ...impCfg.drainageStates])];
+            const cfMap = new Map(formConfig.customFields.map((f) => [f.id, f]));
+            impCfg.customFields.forEach((f) => { if (!cfMap.has(f.id)) cfMap.set(f.id, f); });
+            formConfig.customFields = Array.from(cfMap.values());
+          }
+          await dbSaveConfig(formConfig);
+        }
+
+        if (Array.isArray(parsed.geminiChat)) {
+          if (mode === 'replace') {
+            geminiChat = parsed.geminiChat;
+          } else {
+            const cMap = new Map(geminiChat.map((m) => [m.id, m]));
+            parsed.geminiChat.forEach((m) => { if (m && m.id && !cMap.has(m.id)) cMap.set(m.id, m); });
+            geminiChat = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          }
+          await dbSaveChat(geminiChat);
+          renderGeminiChat();
+        }
+
+        if (mode === 'replace') {
+          entries = normalized;
+          await dbReplaceAll(entries);
+          showToast(`기존 데이터를 덮어쓰고 ${normalized.length}건을 복원했습니다.`, 'success');
+        } else {
+          const map = new Map(entries.map((e) => [e.id, e]));
+          normalized.forEach((e) => map.set(e.id, e));
+          entries = Array.from(map.values());
+          await dbReplaceAll(entries);
+          showToast(`백업 파일(${normalized.length}건)을 병합 복원했습니다.`, 'success');
+        }
+        renderAll();
+        document.getElementById('backupModal').classList.add('hidden');
+      } catch (err) {
+        showToast('JSON 파일을 읽지 못했습니다. 파일이 손상되지 않았는지 확인하세요.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 11. 이벤트 바인딩
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('btnOpenAdd').addEventListener('click', () => openEntryModal(null));
+      document.getElementById('btnEmptyAdd').addEventListener('click', () => openEntryModal(null));
+      document.getElementById('btnOpenSchema').addEventListener('click', () => openSchemaModal('fields'));
+      document.getElementById('btnCloseSchema').addEventListener('click', closeSchemaModal);
+      document.getElementById('btnDoneSchema').addEventListener('click', closeSchemaModal);
+      document.getElementById('btnJumpSchemaFromEntry').addEventListener('click', () => openSchemaModal('fields'));
+      document.getElementById('btnManageFieldsInline').addEventListener('click', () => openSchemaModal('fields'));
+
+      document.getElementById('btnOpenBackup').addEventListener('click', () => {
+        updateStorageBadge();
+        document.getElementById('backupModal').classList.remove('hidden');
+      });
+      document.getElementById('btnQuickGuide').addEventListener('click', () => {
+        updateStorageBadge();
+        document.getElementById('backupModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseBackup').addEventListener('click', () => {
+        document.getElementById('backupModal').classList.add('hidden');
+      });
+
+      // 폼 설정 탭 전환
+      document.querySelectorAll('.schema-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchSchemaTab(btn.dataset.schemaTab));
+      });
+
+      // 새 커스텀 필드 추가 폼
+      document.getElementById('nfType').addEventListener('change', (e) => {
+        document.getElementById('nfOptionsWrap').classList.toggle('hidden', e.target.value !== 'select');
+      });
+      document.getElementById('newFieldForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const label = document.getElementById('nfLabel').value.trim();
+        const type = document.getElementById('nfType').value;
+        const unit = document.getElementById('nfUnit').value.trim();
+        const rawOpts = document.getElementById('nfOptions').value.trim();
+        const showInTable = document.getElementById('nfShowInTable').checked;
+        if (!label) return;
+        const options = type === 'select'
+          ? rawOpts.split(',').map((s) => s.trim()).filter(Boolean)
+          : [];
+        if (type === 'select' && !options.length) {
+          showToast('드롭다운 선택 항목은 쉼표로 구분해 1개 이상 선택지를 입력하세요.', 'warning');
+          return;
+        }
+        formConfig.customFields.push({
+          id: uid('cf'),
+          label,
+          type,
+          unit,
+          options,
+          showInTable,
+          enabled: true
+        });
+        await dbSaveConfig(formConfig);
+        document.getElementById('newFieldForm').reset();
+        document.getElementById('nfShowInTable').checked = true;
+        document.getElementById('nfOptionsWrap').classList.add('hidden');
+        renderSchemaCustomFieldsList();
+        renderAll();
+        showToast(`"${label}" 항목이 폼에 추가되었습니다.`, 'success');
+      });
+
+      // 커스텀 필드 목록 관리
+      document.getElementById('customFieldsList').addEventListener('click', async (e) => {
+        const up = e.target.closest('[data-cf-up]');
+        const down = e.target.closest('[data-cf-down]');
+        const toggle = e.target.closest('[data-cf-toggle]');
+        const del = e.target.closest('[data-cf-del]');
+        const list = formConfig.customFields;
+
+        if (up) {
+          const i = Number(up.dataset.cfUp);
+          if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; await dbSaveConfig(formConfig); renderSchemaCustomFieldsList(); renderAll(); }
+        } else if (down) {
+          const i = Number(down.dataset.cfDown);
+          if (i < list.length - 1) { [list[i], list[i + 1]] = [list[i + 1], list[i]]; await dbSaveConfig(formConfig); renderSchemaCustomFieldsList(); renderAll(); }
+        } else if (toggle) {
+          const i = Number(toggle.dataset.cfToggle);
+          list[i].enabled = list[i].enabled === false;
+          await dbSaveConfig(formConfig);
+          renderSchemaCustomFieldsList();
+          renderAll();
+        } else if (del) {
+          const i = Number(del.dataset.cfDel);
+          const f = list[i];
+          openConfirm('추가 항목 삭제', `"${f.label}" 항목을 목록에서 삭제할까요? (숨김 처리를 원하면 [숨김] 버튼을 쓰세요.)`, async () => {
+            list.splice(i, 1);
+            await dbSaveConfig(formConfig);
+            renderSchemaCustomFieldsList();
+            renderAll();
+            showToast(`"${f.label}" 항목을 삭제했습니다.`, 'info');
+          });
+        }
+      });
+
+      document.getElementById('customFieldsList').addEventListener('change', async (e) => {
+        const tbl = e.target.closest('[data-cf-table]');
+        if (!tbl) return;
+        const i = Number(tbl.dataset.cfTable);
+        formConfig.customFields[i].showInTable = tbl.checked;
+        await dbSaveConfig(formConfig);
+        renderAll();
+      });
+
+      // 드롭다운 선택지 관리
+      document.getElementById('optCategorySelect').addEventListener('change', renderSchemaOptionsList);
+      document.getElementById('newOptionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('optCategorySelect').value;
+        const val = document.getElementById('newOptionInput').value.trim();
+        if (!val) return;
+        if (formConfig[cat].includes(val)) {
+          showToast('이미 등록된 선택지입니다.', 'warning');
+          return;
+        }
+        formConfig[cat].push(val);
+        await dbSaveConfig(formConfig);
+        document.getElementById('newOptionInput').value = '';
+        renderSchemaOptionsList();
+        renderAll();
+        showToast(`"${val}" 선택지가 추가되었습니다.`, 'success');
+      });
+
+      document.getElementById('optionItemsList').addEventListener('click', async (e) => {
+        const cat = document.getElementById('optCategorySelect').value;
+        const list = formConfig[cat];
+        const up = e.target.closest('[data-opt-up]');
+        const down = e.target.closest('[data-opt-down]');
+        const del = e.target.closest('[data-opt-del]');
+        if (up) {
+          const i = Number(up.dataset.optUp);
+          if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; await dbSaveConfig(formConfig); renderSchemaOptionsList(); renderAll(); }
+        } else if (down) {
+          const i = Number(down.dataset.optDown);
+          if (i < list.length - 1) { [list[i], list[i + 1]] = [list[i + 1], list[i]]; await dbSaveConfig(formConfig); renderSchemaOptionsList(); renderAll(); }
+        } else if (del) {
+          const i = Number(del.dataset.optDel);
+          if (list.length <= 1) return;
+          list.splice(i, 1);
+          await dbSaveConfig(formConfig);
+          renderSchemaOptionsList();
+          renderAll();
+        }
+      });
+
+      document.getElementById('btnResetCategoryDefaults').addEventListener('click', async () => {
+        const cat = document.getElementById('optCategorySelect').value;
+        const def = getDefaultFormConfig();
+        formConfig[cat] = [...def[cat]];
+        await dbSaveConfig(formConfig);
+        renderSchemaOptionsList();
+        renderAll();
+        showToast('기본 선택지로 복원되었습니다.', 'info');
+      });
+
+      // 엑셀 드롭다운
+      const expBtn = document.getElementById('btnExportMenu');
+      const expMenu = document.getElementById('exportDropdown');
+      expBtn.addEventListener('click', (e) => { e.stopPropagation(); expMenu.classList.toggle('hidden'); });
+      document.addEventListener('click', () => expMenu.classList.add('hidden'));
+      document.getElementById('btnExportFilteredXlsx').addEventListener('click', () => { expMenu.classList.add('hidden'); exportXlsx(getFilteredEntries(), '필터결과'); });
+      document.getElementById('btnExportAllXlsx').addEventListener('click', () => { expMenu.classList.add('hidden'); exportXlsx(entries, '전체'); });
+      document.getElementById('btnExportCsv').addEventListener('click', () => { expMenu.classList.add('hidden'); exportCsv(getFilteredEntries(), '필터결과'); });
+
+      // 백업·복원
+      document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+      document.getElementById('jsonImportInput').addEventListener('change', (e) => { handleJsonImport(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('btnRestoreSamples').addEventListener('click', async () => {
+        const samples = getSampleEntries();
+        const existingIds = new Set(entries.map((e) => e.id));
+        for (const s of samples) {
+          const item = existingIds.has(s.id) ? { ...s, id: uid('log') } : s;
+          entries.push(item);
+          await dbPut(item);
+        }
+        renderAll();
+        showToast(`예시 데이터 ${samples.length}건을 추가했습니다.`, 'info');
+      });
+
+      // KPI 배수 지연 카드 클릭 시 필터 토글
+      document.getElementById('kpiDrainageCard').style.cursor = 'pointer';
+      document.getElementById('kpiDrainageCard').addEventListener('click', () => {
+        const sel = document.getElementById('filterDrainage');
+        sel.value = sel.value === '1~2일 고임' ? '' : '1~2일 고임';
+        renderAll();
+      });
+
+      // 검색 · 필터 · 정렬
+      ['searchInput', 'filterZone', 'filterCrop', 'filterWork', 'filterDrainage'].forEach((id) => {
+        document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderAll);
+      });
+      document.getElementById('btnToggleSort').addEventListener('click', () => {
+        sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+        renderAll();
+      });
+      const resetFilters = () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterZone').value = '';
+        document.getElementById('filterCrop').value = '';
+        document.getElementById('filterWork').value = '';
+        document.getElementById('filterDrainage').value = '';
+        renderAll();
+      };
+      document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
+      document.getElementById('btnEmptyReset').addEventListener('click', resetFilters);
+
+      // 모달 열기/닫기/폼
+      document.getElementById('btnCloseEntryModal').addEventListener('click', closeEntryModal);
+      document.getElementById('btnCancelEntry').addEventListener('click', closeEntryModal);
+      document.getElementById('entryForm').addEventListener('submit', handleEntrySubmit);
+
+      document.getElementById('fZone').addEventListener('change', (e) => {
+        const curSel = document.getElementById('fCropSelect').value;
+        const curCustom = document.getElementById('fCropCustom').value.trim();
+        syncModalCropSelect(e.target.value, curSel === '__custom__' ? curCustom : '');
+      });
+      document.getElementById('fCropSelect').addEventListener('change', (e) => {
+        const customInput = document.getElementById('fCropCustom');
+        if (e.target.value === '__custom__') { customInput.classList.remove('hidden'); customInput.focus(); }
+        else { customInput.classList.add('hidden'); customInput.value = ''; }
+      });
+
+      // 모달 사진 첨부
+      document.getElementById('fPhotoInput').addEventListener('change', async (e) => {
+        const added = await processImageFiles(e.target.files, document.getElementById('fCompressToggle').checked);
+        modalPhotos.push(...added);
+        renderModalPhotos();
+        e.target.value = '';
+      });
+      const dropZone = document.getElementById('modalDropZone');
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.add('bg-[#e4f3e9]', 'border-[#1f5f3b]'); });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.remove('bg-[#e4f3e9]', 'border-[#1f5f3b]'); });
+      });
+      dropZone.addEventListener('drop', async (e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        const added = await processImageFiles(e.dataTransfer.files, document.getElementById('fCompressToggle').checked);
+        modalPhotos.push(...added);
+        renderModalPhotos();
+      });
+      document.getElementById('modalPhotoPreview').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-modal-photo]');
+        if (!btn) return;
+        modalPhotos.splice(Number(btn.dataset.removeModalPhoto), 1);
+        renderModalPhotos();
+      });
+
+      // 테이블 이벤트 위임
+      const tbody = document.getElementById('tableBody');
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        const entry = entries.find((item) => item.id === id);
+        if (!entry) return;
+        if (action === 'edit') openEntryModal(entry);
+        else if (action === 'delete') {
+          openConfirm('영농일지 삭제', `${entry.date} · ${entry.crop} (${entry.workType}) 기록을 삭제할까요? 첨부 사진도 함께 삭제됩니다.`, async () => {
+            entries = entries.filter((item) => item.id !== id);
+            await dbDelete(id);
+            renderAll();
+            showToast('영농일지가 삭제되었습니다.', 'info');
+          });
+        } else if (action === 'lightbox') openLightbox(id, Number(btn.dataset.idx) || 0);
+        else if (action === 'quick-photo') { quickUploadTargetId = id; document.getElementById('quickRowPhotoInput').click(); }
+      });
+
+      tbody.addEventListener('change', async (e) => {
+        const sel = e.target.closest('[data-action="inline-drainage"]');
+        if (!sel) return;
+        const entry = entries.find((item) => item.id === sel.dataset.id);
+        if (!entry) return;
+        entry.drainage = sel.value;
+        entry.updatedAt = Date.now();
+        await dbPut(entry);
+        renderAll();
+        showToast(`배수 상태가 "${sel.value}"(으)로 저장되었습니다.`, 'success');
+      });
+
+      tbody.addEventListener('dragover', (e) => {
+        const tr = e.target.closest('tr[data-row-id]');
+        if (!tr) return;
+        e.preventDefault();
+        tr.classList.add('drag-over');
+      });
+      tbody.addEventListener('dragleave', (e) => {
+        const tr = e.target.closest('tr[data-row-id]');
+        if (!tr) return;
+        tr.classList.remove('drag-over');
+      });
+      tbody.addEventListener('drop', async (e) => {
+        const tr = e.target.closest('tr[data-row-id]');
+        if (!tr) return;
+        e.preventDefault();
+        tr.classList.remove('drag-over');
+        if (!e.dataTransfer?.files?.length) return;
+        const entry = entries.find((item) => item.id === tr.dataset.rowId);
+        if (!entry) return;
+        const added = await processImageFiles(e.dataTransfer.files, true);
+        if (!added.length) return;
+        entry.photos = [...(entry.photos || []), ...added];
+        entry.updatedAt = Date.now();
+        await dbPut(entry);
+        renderAll();
+        showToast(`사진 ${added.length}장이 첨부되었습니다.`, 'success');
+      });
+
+      document.getElementById('quickRowPhotoInput').addEventListener('change', async (e) => {
+        if (!quickUploadTargetId || !e.target.files?.length) return;
+        const entry = entries.find((item) => item.id === quickUploadTargetId);
+        if (entry) {
+          const added = await processImageFiles(e.target.files, true);
+          if (added.length) {
+            entry.photos = [...(entry.photos || []), ...added];
+            entry.updatedAt = Date.now();
+            await dbPut(entry);
+            renderAll();
+            showToast(`사진 ${added.length}장이 첨부되었습니다.`, 'success');
+          }
+        }
+        quickUploadTargetId = null;
+        e.target.value = '';
+      });
+
+      // 라이트박스
+      document.getElementById('lbClose').addEventListener('click', closeLightbox);
+      document.getElementById('lbPrev').addEventListener('click', () => stepLightbox(-1));
+      document.getElementById('lbNext').addEventListener('click', () => stepLightbox(1));
+      document.getElementById('lbPrevMobile').addEventListener('click', () => stepLightbox(-1));
+      document.getElementById('lbNextMobile').addEventListener('click', () => stepLightbox(1));
+      document.getElementById('lbDelete').addEventListener('click', () => {
+        const entry = entries.find((e) => e.id === lightboxState.entryId);
+        if (!entry || !entry.photos?.length) return;
+        const p = entry.photos[lightboxState.index];
+        openConfirm('사진 삭제', `"${p.name}" 사진을 이 일지에서 삭제할까요?`, async () => {
+          entry.photos.splice(lightboxState.index, 1);
+          entry.updatedAt = Date.now();
+          await dbPut(entry);
+          if (entry.photos.length === 0) closeLightbox();
+          else { lightboxState.index = Math.min(lightboxState.index, entry.photos.length - 1); renderLightbox(); }
+          renderAll();
+          showToast('사진이 삭제되었습니다.', 'info');
+        });
+      });
+
+      // 키보드 단축키
+      document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('lightboxModal').classList.contains('hidden')) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') stepLightbox(-1);
+          if (e.key === 'ArrowRight') stepLightbox(1);
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (!document.getElementById('confirmModal').classList.contains('hidden')) closeConfirm();
+          else if (!document.getElementById('schemaModal').classList.contains('hidden')) closeSchemaModal();
+          else if (!document.getElementById('entryModal').classList.contains('hidden')) closeEntryModal();
+          else if (!document.getElementById('backupModal').classList.contains('hidden')) document.getElementById('backupModal').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', async () => {
+        const cb = pendingConfirmCallback;
+        closeConfirm();
+        if (cb) await cb();
+      });
+
+      ['entryModal', 'schemaModal', 'backupModal', 'confirmModal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (id === 'entryModal') closeEntryModal();
+            else if (id === 'schemaModal') closeSchemaModal();
+            else if (id === 'confirmModal') closeConfirm();
+            else document.getElementById(id).classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 11.5 제미나이 영농 상담 드로어 (브리핑 복사 모드 + 선택적 실시간 API)
+    // =========================================================================
+    function getStoredGeminiKey() {
+      try { return localStorage.getItem(LS_GEMINI_API_KEY) || ''; } catch (e) { return ''; }
+    }
+    function getStoredGeminiModel() {
+      try { return localStorage.getItem(LS_GEMINI_MODEL_KEY) || 'gemini-2.5-flash'; } catch (e) { return 'gemini-2.5-flash'; }
+    }
+
+    function updateGeminiModeUI() {
+      const hasKey = Boolean(getStoredGeminiKey().trim());
+      const badge = document.getElementById('geminiModeBadge');
+      const label = document.getElementById('geminiPrimaryLabel');
+      const btn = document.getElementById('btnGeminiPrimaryAction');
+      if (hasKey) {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#e9f3ed] text-[#1f5f3b]';
+        badge.textContent = 'API 연결됨';
+        label.textContent = '제미나이에게 전송';
+        btn.querySelector('i')?.setAttribute('data-lucide', 'send');
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#eaf1f7] text-[#245982]';
+        badge.textContent = '브리핑 복사 모드';
+        label.textContent = '질문 + 일지 맥락 복사';
+        btn.querySelector('i')?.setAttribute('data-lucide', 'copy');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getGeminiContextEntries() {
+      const scope = document.getElementById('geminiContextScope')?.value || 'filtered';
+      if (scope === 'none') return [];
+      if (scope === 'all') return [...entries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (scope === 'delayed') return entries.filter((e) => e.drainage === '1~2일 고임');
+      if (scope === 'recent5') return [...entries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+      return getFilteredEntries();
+    }
+
+    function updateGeminiContextCount() {
+      const el = document.getElementById('geminiContextCount');
+      if (!el) return;
+      const count = getGeminiContextEntries().length;
+      el.textContent = count > 0 ? `${count}건 포함` : '첨부 없음';
+    }
+
+    function buildFarmContextText() {
+      const list = getGeminiContextEntries();
+      const header = [
+        '[농장 환경]',
+        '- 토양: 성토한 황마사 생땅(유기물·비료기 부족), 장마철 일부 저지대 2시간~2일 물 고임',
+        '- 방식: 유기농 및 자닮 방식(JMS, 자닮유황, 자닮오일, 완숙퇴비, 왕겨/훈탄, 부엽토, 고토석회 등)',
+        '- 구역: 유실수(체리·복숭아·살구), 밭작물(고추·감자·고구마·콩), 엽채류/습해주의, 밭 테두리(옥수수·개두릅·오가피·땅두릅)'
+      ].join('\n');
+
+      if (!list.length) return header;
+
+      const activeCustom = getActiveCustomFields();
+      const lines = list.slice(0, 30).map((e, i) => {
+        const parts = [
+          `${i + 1}) ${e.date || '-'} | ${e.zone || '-'} | ${e.crop || '-'} | ${e.workType || '-'} | 배수:${e.drainage || '-'}`
+        ];
+        if (e.weather) parts.push(`날씨:${e.weather}`);
+        if (e.materials) parts.push(`자재:${e.materials}`);
+        if (Number(e.cost)) parts.push(`비용:${Number(e.cost).toLocaleString('ko-KR')}원`);
+        if (e.memo) parts.push(`메모:${e.memo}`);
+        if (e.nextAction) parts.push(`할일:${e.nextAction}`);
+        activeCustom.forEach((f) => {
+          const val = e.customFields && e.customFields[f.id];
+          if (val) parts.push(`${f.label}:${val}${f.unit ? f.unit : ''}`);
+        });
+        return parts.join(' / ');
+      });
+
+      const truncatedNote = list.length > 30 ? `\n(※ 총 ${list.length}건 중 최신 30건만 요약 첨부)` : '';
+      return `${header}\n\n[영농일지 기록 (${list.length}건)]\n${lines.join('\n')}${truncatedNote}`;
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    function renderGeminiChat() {
+      const wrap = document.getElementById('geminiChatList');
+      if (!wrap) return;
+      if (!geminiChat.length) {
+        wrap.innerHTML = `
+          <div class="rounded-xl border border-dashed border-[#cfd6cb] bg-white p-4 space-y-2 text-xs text-[#4d5a50] leading-relaxed">
+            <div class="font-bold text-[#1f2922] flex items-center gap-1.5 text-sm">
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#1f5f3b]"></i>
+              <span>제미나이에게 영농 상담을 시작해 보세요</span>
+            </div>
+            <p>위 <strong>함께 보낼 일지</strong> 범위를 고른 뒤 질문을 입력하면, 현재 영농일지 기록이 깔끔하게 묶여 전달됩니다.</p>
+            <ul class="list-disc list-inside space-y-1 text-[11px] text-[#5a665d]">
+              <li><strong>API 키 없이 사용:</strong> 질문+일지 맥락 복사 → 제미나이 채팅에 붙여넣기 → <strong>답변 저장</strong>으로 기록 보관</li>
+              <li><strong>실시간 연결(선택):</strong> 우측 상단 톱니바퀴(⚙️)에 본인 Gemini API 키를 넣으면 여기서 바로 답변을 받습니다.</li>
+              <li>저장된 답변은 <strong>일지로 추가</strong> 버튼으로 곧바로 새 영농일지에 옮길 수 있습니다.</li>
+            </ul>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      wrap.innerHTML = geminiChat.map((m) => {
+        const isUser = m.role === 'user';
+        const timeStr = m.ts ? new Date(m.ts).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        if (isUser) {
+          return `
+            <div class="flex flex-col items-end gap-1">
+              <div class="max-w-[88%] rounded-2xl rounded-tr-sm bg-[#1f5f3b] text-white px-3.5 py-2 text-xs leading-relaxed whitespace-pre-wrap shadow-sm">${escapeHtml(m.text)}</div>
+              <div class="flex items-center gap-2 text-[10px] text-[#6d7a70]">
+                ${m.contextCount ? `<span>일지 ${m.contextCount}건 포함</span>` : ''}
+                <span>${timeStr}</span>
+                <button type="button" data-gmsg-del="${escapeHtml(m.id)}" class="hover:text-[#a63026] cursor-pointer">삭제</button>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="flex flex-col items-start gap-1">
+            <div class="max-w-[92%] rounded-2xl rounded-tl-sm bg-white border border-[#dfe4da] text-[#1f2922] px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap shadow-sm">${escapeHtml(m.text)}</div>
+            <div class="flex items-center gap-2 text-[10px] text-[#5a665d] pl-1 flex-wrap">
+              <span class="font-medium text-[#1f5f3b]">제미나이</span>
+              <span>${timeStr}</span>
+              <button type="button" data-gmsg-copy="${escapeHtml(m.id)}" class="hover:text-[#1f5f3b] font-medium cursor-pointer">복사</button>
+              <button type="button" data-gmsg-tolog="${escapeHtml(m.id)}" class="hover:text-[#1f5f3b] font-medium cursor-pointer">+ 일지로 추가</button>
+              <button type="button" data-gmsg-del="${escapeHtml(m.id)}" class="hover:text-[#a63026] cursor-pointer">삭제</button>
+            </div>
+          </div>`;
+      }).join('');
+      wrap.scrollTop = wrap.scrollHeight;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openGeminiDrawer() {
+      updateGeminiModeUI();
+      updateGeminiContextCount();
+      renderGeminiChat();
+      document.getElementById('geminiOverlay').classList.remove('hidden');
+      document.getElementById('geminiDrawer').classList.remove('translate-x-full');
+      document.getElementById('geminiApiKeyInput').value = getStoredGeminiKey();
+      document.getElementById('geminiModelSelect').value = getStoredGeminiModel();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeGeminiDrawer() {
+      document.getElementById('geminiOverlay').classList.add('hidden');
+      document.getElementById('geminiDrawer').classList.add('translate-x-full');
+    }
+
+    async function handleGeminiPrimaryAction() {
+      const inputEl = document.getElementById('geminiInput');
+      const question = inputEl.value.trim();
+      if (!question) {
+        showToast('질문 내용을 먼저 입력하거나 빠른 질문 칩을 눌러 주세요.', 'warning');
+        return;
+      }
+      if (geminiSending) return;
+
+      const apiKey = getStoredGeminiKey().trim();
+      const ctxEntries = getGeminiContextEntries();
+      const contextText = buildFarmContextText();
+      const combinedPrompt = `${contextText}\n\n[질문]\n${question}`;
+
+      if (!apiKey) {
+        // 키 없이 브리핑 복사 모드
+        await copyTextSafe(combinedPrompt);
+        geminiChat.push({
+          id: uid('gm'),
+          role: 'user',
+          text: question,
+          contextCount: ctxEntries.length,
+          ts: Date.now()
+        });
+        await dbSaveChat(geminiChat);
+        inputEl.value = '';
+        renderGeminiChat();
+        showToast('질문과 일지 맥락이 복사되었습니다! 제미나이 채팅에 붙여넣으세요.', 'success');
+        return;
+      }
+
+      // 실시간 Gemini API 호출
+      geminiSending = true;
+      const primaryBtn = document.getElementById('btnGeminiPrimaryAction');
+      const label = document.getElementById('geminiPrimaryLabel');
+      primaryBtn.disabled = true;
+      label.textContent = '응답 생성 중...';
+
+      geminiChat.push({
+        id: uid('gm'),
+        role: 'user',
+        text: question,
+        contextCount: ctxEntries.length,
+        ts: Date.now()
+      });
+      await dbSaveChat(geminiChat);
+      inputEl.value = '';
+      renderGeminiChat();
+
+      try {
+        const model = getStoredGeminiModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: '당신은 한국의 유기농·자닮(자연닮음) 농법과 성토 황마사 토양 개량, 장마철 배수 관리에 능숙한 친절한 영농 상담가입니다. 사용자의 영농일지 기록을 근거로 실용적이고 간결하게 한국어로 조언하세요.' }]
+            },
+            contents: [{ role: 'user', parts: [{ text: combinedPrompt }] }]
+          })
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const replyText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).filter(Boolean).join('\n') || '응답 내용을 불러오지 못했습니다.';
+        geminiChat.push({ id: uid('gm'), role: 'model', text: replyText, ts: Date.now() });
+        await dbSaveChat(geminiChat);
+        renderGeminiChat();
+      } catch (err) {
+        geminiChat.push({
+          id: uid('gm'),
+          role: 'model',
+          text: `실시간 API 연결에 실패했습니다(${err.message}). API 키·네트워크 상태를 확인하거나 상단 설정에서 키를 지운 뒤 "질문 + 일지 맥락 복사" 모드로 이용해 보세요.`,
+          ts: Date.now()
+        });
+        await dbSaveChat(geminiChat);
+        renderGeminiChat();
+        showToast('Gemini API 호출에 실패했습니다.', 'error');
+      } finally {
+        geminiSending = false;
+        primaryBtn.disabled = false;
+        updateGeminiModeUI();
+      }
+    }
+
+    function bindGeminiEvents() {
+      document.getElementById('btnOpenGemini').addEventListener('click', openGeminiDrawer);
+      document.getElementById('btnCloseGemini').addEventListener('click', closeGeminiDrawer);
+      document.getElementById('geminiOverlay').addEventListener('click', closeGeminiDrawer);
+
+      document.getElementById('btnToggleGeminiSettings').addEventListener('click', () => {
+        document.getElementById('geminiSettingsPanel').classList.toggle('hidden');
+      });
+      document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
+        const key = document.getElementById('geminiApiKeyInput').value.trim();
+        const model = document.getElementById('geminiModelSelect').value;
+        try {
+          if (key) localStorage.setItem(LS_GEMINI_API_KEY, key);
+          localStorage.setItem(LS_GEMINI_MODEL_KEY, model);
+        } catch (e) {}
+        updateGeminiModeUI();
+        document.getElementById('geminiSettingsPanel').classList.add('hidden');
+        showToast(key ? 'API 키가 저장되었습니다. 실시간 상담 모드로 전환됩니다.' : '브리핑 복사 모드로 유지됩니다.', 'success');
+      });
+      document.getElementById('btnRemoveGeminiKey').addEventListener('click', () => {
+        try { localStorage.removeItem(LS_GEMINI_API_KEY); } catch (e) {}
+        document.getElementById('geminiApiKeyInput').value = '';
+        updateGeminiModeUI();
+        showToast('API 키를 삭제했습니다. 브리핑 복사 모드로 전환됩니다.', 'info');
+      });
+
+      document.getElementById('geminiContextScope').addEventListener('change', updateGeminiContextCount);
+      document.getElementById('btnGeminiPrimaryAction').addEventListener('click', handleGeminiPrimaryAction);
+      document.getElementById('geminiInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleGeminiPrimaryAction();
+        }
+      });
+
+      document.querySelectorAll('[data-gemini-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('geminiInput').value = btn.dataset.geminiPreset;
+          document.getElementById('geminiInput').focus();
+        });
+      });
+
+      document.getElementById('btnTogglePasteReply').addEventListener('click', () => {
+        const box = document.getElementById('geminiPasteBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) document.getElementById('geminiPasteInput').focus();
+      });
+      document.getElementById('btnCancelPasteReply').addEventListener('click', () => {
+        document.getElementById('geminiPasteBox').classList.add('hidden');
+      });
+      document.getElementById('btnSavePasteReply').addEventListener('click', async () => {
+        const txt = document.getElementById('geminiPasteInput').value.trim();
+        if (!txt) { showToast('붙여넣을 답변 내용을 입력하세요.', 'warning'); return; }
+        geminiChat.push({ id: uid('gm'), role: 'model', text: txt, ts: Date.now() });
+        await dbSaveChat(geminiChat);
+        document.getElementById('geminiPasteInput').value = '';
+        document.getElementById('geminiPasteBox').classList.add('hidden');
+        renderGeminiChat();
+        showToast('제미나이 답변이 상담 기록에 저장되었습니다.', 'success');
+      });
+
+      document.getElementById('btnClearGeminiChat').addEventListener('click', () => {
+        if (!geminiChat.length) return;
+        openConfirm('상담 기록 비우기', '저장된 제미나이 상담 기록을 모두 삭제할까요? (영농일지 데이터는 유지됩니다.)', async () => {
+          geminiChat = [];
+          await dbSaveChat(geminiChat);
+          renderGeminiChat();
+          showToast('상담 기록을 비웠습니다.', 'info');
+        });
+      });
+
+      document.getElementById('geminiChatList').addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-gmsg-copy]');
+        const toLogBtn = e.target.closest('[data-gmsg-tolog]');
+        const delBtn = e.target.closest('[data-gmsg-del]');
+
+        if (copyBtn) {
+          const m = geminiChat.find((x) => x.id === copyBtn.dataset.gmsgCopy);
+          if (m) { await copyTextSafe(m.text); showToast('답변을 복사했습니다.', 'success'); }
+        } else if (toLogBtn) {
+          const m = geminiChat.find((x) => x.id === toLogBtn.dataset.gmsgTolog);
+          if (m) {
+            closeGeminiDrawer();
+            openEntryModal(null);
+            document.getElementById('fWorkType').value = formConfig.workTypes.includes('관찰·기타') ? '관찰·기타' : formConfig.workTypes[0];
+            document.getElementById('fMemo').value = `[제미나이 상담 메모]\n${m.text}`;
+            showToast('답변 내용을 새 일지 창에 담았습니다. 구역·작물 확인 후 저장하세요.', 'info');
+          }
+        } else if (delBtn) {
+          const id = delBtn.dataset.gmsgDel;
+          geminiChat = geminiChat.filter((x) => x.id !== id);
+          await dbSaveChat(geminiChat);
+          renderGeminiChat();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 11.8 Google Drive API v3 직접 동기화 (GIS OAuth 2.0, drive.file 최소 권한)
+    // =========================================================================
+    const LS_DRIVE_CLIENT_ID = 'jadam_drive_client_id_v1';
+    const DRIVE_SYNC_FILENAME = '자연닮음_영농일지_동기화.json';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    let driveAccessToken = '';
+    let driveTokenClient = null;
+    let driveRemoteFileId = '';
+
+    function getDriveClientId() {
+      try { return localStorage.getItem(LS_DRIVE_CLIENT_ID) || ''; } catch (e) { return ''; }
+    }
+
+    function updateDriveSyncUI() {
+      const connected = Boolean(driveAccessToken);
+      const badge = document.getElementById('driveAuthBadge');
+      if (connected) {
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#e9f3ed] text-[#1f5f3b]';
+        badge.textContent = '연결됨';
+      } else {
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f1f3f0] text-[#59635b]';
+        badge.textContent = '미연결';
+      }
+      document.getElementById('btnDriveUpload').disabled = !connected;
+      document.getElementById('btnDriveDownload').disabled = !connected;
+      document.getElementById('btnDriveDeleteRemote').disabled = !connected;
+    }
+
+    function setDriveLog(msg) {
+      document.getElementById('driveSyncLog').textContent = msg;
+    }
+
+    async function findDriveSyncFile() {
+      const q = encodeURIComponent(`name='${DRIVE_SYNC_FILENAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+        headers: { Authorization: `Bearer ${driveAccessToken}` }
+      });
+      if (!res.ok) throw new Error(`목록 조회 실패 (HTTP ${res.status})`);
+      const data = await res.json();
+      if (data.files && data.files.length > 0) {
+        driveRemoteFileId = data.files[0].id;
+        return data.files[0];
+      }
+      driveRemoteFileId = '';
+      return null;
+    }
+
+    async function driveUploadAll() {
+      setDriveLog('드라이브에 업로드 중...');
+      const payloadObj = {
+        app: '자연닮음 영농일지',
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        formConfig,
+        geminiChat,
+        entries
+      };
+      const existing = await findDriveSyncFile();
+      const metadata = { name: DRIVE_SYNC_FILENAME, mimeType: 'application/json' };
+      const boundary = '-------jadamSyncBoundary314159';
+      const body =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+        JSON.stringify(metadata) +
+        `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n` +
+        JSON.stringify(payloadObj) +
+        `\r\n--${boundary}--`;
+
+      const url = existing
+        ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=multipart`
+        : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+      const method = existing ? 'PATCH' : 'POST';
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${driveAccessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (!res.ok) throw new Error(`업로드 실패 (HTTP ${res.status})`);
+      const saved = await res.json();
+      driveRemoteFileId = saved.id || driveRemoteFileId;
+      const nowStr = new Date().toLocaleString('ko-KR');
+      setDriveLog(`업로드 완료: ${nowStr} (일지 ${entries.length}건)`);
+      showToast('구글 드라이브에 저장되었습니다.', 'success');
+    }
+
+    async function driveDownloadAll() {
+      setDriveLog('드라이브 파일 확인 중...');
+      const existing = await findDriveSyncFile();
+      if (!existing) {
+        setDriveLog('드라이브에 저장된 동기화 파일이 없습니다.');
+        showToast('드라이브에 아직 동기화 파일이 없습니다.', 'warning');
+        return;
+      }
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(existing.id)}?alt=media`, {
+        headers: { Authorization: `Bearer ${driveAccessToken}` }
+      });
+      if (!res.ok) throw new Error(`다운로드 실패 (HTTP ${res.status})`);
+      const parsed = await res.json();
+      const imported = Array.isArray(parsed.entries) ? parsed.entries : [];
+      const mode = document.querySelector('input[name="driveMergeMode"]:checked')?.value || 'merge';
+
+      if (parsed.formConfig) {
+        const impCfg = normalizeConfig(parsed.formConfig);
+        if (mode === 'replace') formConfig = impCfg;
+        else {
+          formConfig.zones = [...new Set([...formConfig.zones, ...impCfg.zones])];
+          formConfig.crops = [...new Set([...formConfig.crops, ...impCfg.crops])];
+          formConfig.workTypes = [...new Set([...formConfig.workTypes, ...impCfg.workTypes])];
+          formConfig.drainageStates = [...new Set([...formConfig.drainageStates, ...impCfg.drainageStates])];
+          const cfMap = new Map(formConfig.customFields.map((f) => [f.id, f]));
+          impCfg.customFields.forEach((f) => { if (!cfMap.has(f.id)) cfMap.set(f.id, f); });
+          formConfig.customFields = Array.from(cfMap.values());
+        }
+        await dbSaveConfig(formConfig);
+      }
+
+      if (Array.isArray(parsed.geminiChat)) {
+        if (mode === 'replace') geminiChat = parsed.geminiChat;
+        else {
+          const cMap = new Map(geminiChat.map((m) => [m.id, m]));
+          parsed.geminiChat.forEach((m) => { if (m && m.id && !cMap.has(m.id)) cMap.set(m.id, m); });
+          geminiChat = Array.from(cMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        }
+        await dbSaveChat(geminiChat);
+        renderGeminiChat();
+      }
+
+      if (mode === 'replace') {
+        entries = imported;
+      } else {
+        const map = new Map(entries.map((e) => [e.id, e]));
+        imported.forEach((e) => { if (e && e.id) map.set(e.id, e); });
+        entries = Array.from(map.values());
+      }
+      await dbReplaceAll(entries);
+      renderAll();
+      const nowStr = new Date().toLocaleString('ko-KR');
+      setDriveLog(`불러오기 완료: ${nowStr} (${imported.length}건 ${mode === 'replace' ? '덮어쓰기' : '병합'})`);
+      showToast(`구글 드라이브에서 ${imported.length}건을 불러왔습니다.`, 'success');
+    }
+
+    async function driveDeleteRemoteFile() {
+      const existing = await findDriveSyncFile();
+      if (!existing) {
+        showToast('삭제할 드라이브 동기화 파일이 없습니다.', 'info');
+        return;
+      }
+      openConfirm('드라이브 동기화 파일 삭제', `구글 드라이브의 "${DRIVE_SYNC_FILENAME}" 파일을 삭제할까요? (기기 안의 일지는 유지됩니다.)`, async () => {
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(existing.id)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${driveAccessToken}` }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          driveRemoteFileId = '';
+          setDriveLog('드라이브 동기화 파일을 삭제했습니다.');
+          showToast('드라이브 파일이 삭제되었습니다.', 'info');
+        } catch (err) {
+          showToast('드라이브 파일 삭제 실패: ' + err.message, 'error');
+        }
+      });
+    }
+
+    function bindDriveSyncEvents() {
+      document.getElementById('btnOpenDriveSync').addEventListener('click', () => {
+        document.getElementById('driveClientIdInput').value = getDriveClientId();
+        updateDriveSyncUI();
+        document.getElementById('driveSyncModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseDriveSync').addEventListener('click', () => {
+        document.getElementById('driveSyncModal').classList.add('hidden');
+      });
+      document.getElementById('driveSyncModal').addEventListener('click', (e) => {
+        if (e.target.id === 'driveSyncModal') document.getElementById('driveSyncModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnDriveConnect').addEventListener('click', () => {
+        const clientId = document.getElementById('driveClientIdInput').value.trim();
+        if (!clientId) {
+          showToast('Google OAuth 클라이언트 ID를 먼저 입력하세요.', 'warning');
+          return;
+        }
+        try { localStorage.setItem(LS_DRIVE_CLIENT_ID, clientId); } catch (e) {}
+        if (!window.google || !google.accounts || !google.accounts.oauth2) {
+          showToast('Google 로그인 스크립트를 불러오지 못했습니다. HTTPS 환경인지 확인하세요.', 'error');
+          return;
+        }
+        driveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: (resp) => {
+            if (resp && resp.access_token) {
+              driveAccessToken = resp.access_token;
+              updateDriveSyncUI();
+              setDriveLog('구글 계정 연결됨 · 업로드/불러오기/삭제 가능');
+              showToast('구글 드라이브에 연결되었습니다.', 'success');
+            } else {
+              showToast('구글 로그인 권한이 취소되었거나 실패했습니다.', 'warning');
+            }
+          }
+        });
+        driveTokenClient.requestAccessToken({ prompt: 'consent' });
+      });
+
+      document.getElementById('btnDriveDisconnect').addEventListener('click', () => {
+        if (driveAccessToken && window.google?.accounts?.oauth2) {
+          try { google.accounts.oauth2.revoke(driveAccessToken, () => {}); } catch (e) {}
+        }
+        driveAccessToken = '';
+        driveRemoteFileId = '';
+        updateDriveSyncUI();
+        setDriveLog('연결이 해제되었습니다.');
+        showToast('구글 드라이브 연결을 해제했습니다.', 'info');
+      });
+
+      document.getElementById('btnDriveUpload').addEventListener('click', () => {
+        driveUploadAll().catch((err) => { setDriveLog('오류: ' + err.message); showToast('업로드 실패: ' + err.message, 'error'); });
+      });
+      document.getElementById('btnDriveDownload').addEventListener('click', () => {
+        driveDownloadAll().catch((err) => { setDriveLog('오류: ' + err.message); showToast('불러오기 실패: ' + err.message, 'error'); });
+      });
+      document.getElementById('btnDriveDeleteRemote').addEventListener('click', driveDeleteRemoteFile);
+    }
+
+    // =========================================================================
+    // 12. 앱 시작
+    // =========================================================================
+    async function init() {
+      bindEvents();
+      bindGeminiEvents();
+      bindDriveSyncEvents();
+      await openDatabase();
+      formConfig = await dbGetConfig();
+      geminiChat = await dbGetChat();
+      const saved = await dbGetAll();
+      if (saved && saved.length > 0) {
+        entries = saved;
+      } else {
+        entries = getSampleEntries();
+        await dbReplaceAll(entries);
+      }
+      updateGeminiModeUI();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
